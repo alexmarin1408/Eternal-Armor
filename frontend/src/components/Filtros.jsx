@@ -10,53 +10,77 @@ function alternar(lista, valor) {
 }
 
 /**
- * Formulario controlado de filtros. No guarda estado propio:
- * recibe los valores por props y avisa cada cambio al padre con onCambiar.
+ * Barra de filtros (formulario controlado). No guarda estado propio:
+ * recibe los valores por props y avisa cada cambio al padre.
+ * Props: valores, onCambiar, onLimpiar, orden, onCambiarOrden
  */
-export default function Filtros({ valores, onCambiar, onLimpiar }) {
+export default function Filtros({ valores, onCambiar, onLimpiar, orden, onCambiarOrden }) {
+  const hayFiltros = valores.texto || valores.tallas.length > 0 || valores.colores.length > 0;
+
   return (
-    <details className="filtros">
-      <summary>Filtrar</summary>
-      <form
-        className="filtros__cuerpo"
-        role="search"
-        aria-label="Filtrar camisetas"
-        onSubmit={(evento) => evento.preventDefault()}
-      >
-        <div className="campo">
-          <label htmlFor="buscar">Buscar</label>
+    <form
+      className="filtros"
+      role="search"
+      aria-label="Filtrar camisetas"
+      onSubmit={(evento) => evento.preventDefault()}
+    >
+      <div className="filtros__fila">
+        <SelectorOpciones
+          leyenda="Color"
+          nombre="color"
+          tipo="checkbox"
+          variante="linea"
+          opciones={opcionesColor}
+          seleccion={valores.colores}
+          todas={{ etiqueta: 'Todos', onClick: () => onCambiar({ ...valores, colores: [] }) }}
+          onCambiar={(color) => onCambiar({ ...valores, colores: alternar(valores.colores, color) })}
+        />
+
+        <div className="campo campo--buscar">
+          <label htmlFor="buscar" className="visually-hidden">Buscar por nombre</label>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
           <input
             id="buscar"
             type="search"
-            placeholder="Nombre de la camiseta"
+            placeholder="Buscar camiseta…"
             autoComplete="off"
             value={valores.texto}
             onChange={(evento) => onCambiar({ ...valores, texto: evento.target.value })}
           />
         </div>
+      </div>
 
+      <div className="filtros__fila filtros__fila--secundaria">
         <SelectorOpciones
-          leyenda="Talla"
+          leyenda="Talla:"
           nombre="talla"
           tipo="checkbox"
+          variante="linea"
           opciones={opcionesTalla}
           seleccion={valores.tallas}
+          todas={{ etiqueta: 'Todas', onClick: () => onCambiar({ ...valores, tallas: [] }) }}
           onCambiar={(talla) => onCambiar({ ...valores, tallas: alternar(valores.tallas, talla) })}
         />
 
-        <SelectorOpciones
-          leyenda="Color"
-          nombre="color"
-          tipo="checkbox"
-          opciones={opcionesColor}
-          seleccion={valores.colores}
-          onCambiar={(color) => onCambiar({ ...valores, colores: alternar(valores.colores, color) })}
-        />
-
-        <button className="boton" type="button" onClick={onLimpiar}>
-          Limpiar filtros
-        </button>
-      </form>
-    </details>
+        <div className="filtros__derecha">
+          {hayFiltros && (
+            <button className="enlace-boton" type="button" onClick={onLimpiar}>
+              Limpiar filtros
+            </button>
+          )}
+          <div className="campo campo--linea">
+            <label htmlFor="orden">Ordenar:</label>
+            <select id="orden" value={orden} onChange={(evento) => onCambiarOrden(evento.target.value)}>
+              <option value="relevancia">Destacados</option>
+              <option value="precio-asc">Precio: menor a mayor</option>
+              <option value="precio-desc">Precio: mayor a menor</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </form>
   );
 }

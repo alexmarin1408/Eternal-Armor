@@ -57,30 +57,24 @@ export default function Catalogo() {
             <li aria-current="page">Camisetas</li>
           </ol>
         </nav>
-        <h1 className="catalogo__titulo">Camisetas</h1>
+        <p className="antetitulo" aria-live="polite">
+          Colección actual <span aria-hidden="true">•</span> {cargando ? '…' : visibles.length} camisetas
+        </p>
+        <h1 className="catalogo__titulo">Catálogo</h1>
       </header>
 
-      <div className="catalogo">
-        <Filtros valores={filtros} onCambiar={setFiltros} onLimpiar={() => setFiltros(FILTROS_INICIALES)} />
+      <Filtros
+        valores={filtros}
+        onCambiar={setFiltros}
+        onLimpiar={() => setFiltros(FILTROS_INICIALES)}
+        orden={orden}
+        onCambiarOrden={setOrden}
+      />
 
-        <section aria-labelledby="resultados-titulo">
-          <h2 className="visually-hidden" id="resultados-titulo">Resultados</h2>
-          <div className="barra-resultados">
-            <p aria-live="polite">
-              <strong>{cargando ? '…' : visibles.length}</strong> camisetas
-            </p>
-            <div className="campo">
-              <label htmlFor="orden">Ordenar</label>
-              <select id="orden" value={orden} onChange={(evento) => setOrden(evento.target.value)}>
-                <option value="relevancia">Destacados</option>
-                <option value="precio-asc">Precio: menor a mayor</option>
-                <option value="precio-desc">Precio: mayor a menor</option>
-              </select>
-            </div>
-          </div>
-          {contenido()}
-        </section>
-      </div>
+      <section className="catalogo" aria-labelledby="resultados-titulo">
+        <h2 className="visually-hidden" id="resultados-titulo">Resultados</h2>
+        {contenido()}
+      </section>
     </main>
   );
 }

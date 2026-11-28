@@ -6,8 +6,13 @@ export default function Encabezado({ cantidadCarrito }) {
     <header className="encabezado">
       <div className="contenedor encabezado__barra">
         <Link className="marca" to="/" aria-label="Eternal Armor, ir al inicio">
-          <img className="marca__logo" src="/img/logo-ea.png" alt="" width="284" height="300" />
-          <span className="marca__nombre">Eternal Armor</span>
+          {/* El logo se muestra tal cual (negro sobre blanco) dentro de una placa clara */}
+          <span className="marca__placa">
+            <img className="marca__logo" src="/img/logo-ea.png" alt="" width="284" height="300" />
+          </span>
+          <span className="marca__nombre">
+            Eternal <span className="marca__acento">Armor</span>
+          </span>
         </Link>
         <nav aria-label="Principal">
           <ul className="nav__lista">
@@ -19,8 +24,13 @@ export default function Encabezado({ cantidadCarrito }) {
               <NavLink className="nav__enlace" to="/camisetas">Camisetas</NavLink>
             </li>
             <li>
-              <NavLink className="nav__enlace" to="/carrito">
-                Carrito <span className="carrito-contador">{cantidadCarrito}</span>
+              <NavLink className="nav__carrito" to="/carrito">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M6 7h12l-1 13H7L6 7Z" />
+                  <path d="M9 7a3 3 0 0 1 6 0" />
+                </svg>
+                <span className="visually-hidden">Carrito, </span>
+                <span className="carrito-contador">{cantidadCarrito}</span>
                 <span className="visually-hidden"> artículos</span>
               </NavLink>
             </li>

@@ -7,16 +7,28 @@
  * - opciones: [{ valor, etiqueta, muestra?, deshabilitada? }]
  * - seleccion: string (radio) o array (checkbox)
  * - onCambiar(valor): se llama al marcar/desmarcar
+ * - todas (opcional): { etiqueta, onClick } agrega un chip que limpia la selección (filtros)
+ * - variante (opcional): 'linea' pone la leyenda y los chips en una sola fila
  */
-export default function SelectorOpciones({ leyenda, nombre, tipo = 'radio', opciones, seleccion, onCambiar }) {
+export default function SelectorOpciones({ leyenda, nombre, tipo = 'radio', opciones, seleccion, onCambiar, todas, variante }) {
   function estaMarcada(valor) {
     return tipo === 'checkbox' ? seleccion.includes(valor) : seleccion === valor;
   }
 
   return (
-    <fieldset className="grupo">
+    <fieldset className={variante === 'linea' ? 'grupo grupo--linea' : 'grupo'}>
       <legend>{leyenda}</legend>
       <div className="opciones">
+        {todas && (
+          <button
+            type="button"
+            className="chip chip--boton"
+            aria-pressed={seleccion.length === 0}
+            onClick={todas.onClick}
+          >
+            {todas.etiqueta}
+          </button>
+        )}
         {opciones.map((opcion) => (
           <label className="chip" key={opcion.valor}>
             <input
