@@ -1,0 +1,21 @@
+# Blueprint de Render para la API (Express + backend en el mismo proceso).
+# Render → New → Blueprint → elige este repositorio. Las variables marcadas sync: false
+# se escriben en el panel de Render (nunca en el repositorio).
+services:
+  - type: web
+    name: eternal-armor-api
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci --prefix backend && npm ci --prefix api
+    startCommand: npm start --prefix api
+    healthCheckPath: /api/salud
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: CORS_ORIGINS
+        sync: false # URL pública del frontend, por ejemplo https://eternal-armor.vercel.app
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false # SECRETA

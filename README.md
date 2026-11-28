@@ -15,9 +15,12 @@ misma aplicación: cada etapa amplía la anterior y deja un avance comprobable e
 | 3 | Migración a React + Vite | ✅ Completada (tag `etapa-3`) |
 | 4 | Catálogo React consumiendo la API REST (Express) con `fetch` | ✅ Completada (tag `etapa-4`) |
 | 5 | Servicios conectados a Supabase: CRUD persistente y pedidos | ✅ Completada (tag `etapa-5`) |
-| 6 | Entrega: repositorio en GitHub y frontend publicado | ⏳ Pendiente |
+| 6 | Entrega: repositorio en GitHub y frontend publicado | 🟡 En curso: configuración de despliegue lista; falta subir a GitHub y publicar |
 
-**Publicaciones:** aún no hay repositorio remoto ni URL pública del frontend.
+**Publicaciones**
+- Repositorio en GitHub (privado): _pendiente_
+- Frontend publicado: _pendiente (se publicará más adelante)_
+- API publicada: _pendiente_
 
 ## Alcance
 
@@ -164,6 +167,27 @@ cd frontend && npm install && cp .env.example .env && npm run dev
 Tienda en http://localhost:5173, administración en http://localhost:5173/admin y API en http://localhost:3000/api.
 
 Pruebas automáticas: `npm test` en `backend/` (7), `api/` (11) y `frontend/` (9).
+
+## Despliegue
+
+La configuración ya está en el repositorio. Orden recomendado: primero la API (para conocer su URL) y luego el frontend.
+
+**1. API en Render** (`render.yaml` en la raíz)
+1. En Render: *New → Blueprint* y elige este repositorio (autoriza a Render a leerlo, aunque sea privado).
+2. Completa en el panel las variables marcadas como `sync: false`:
+   `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (secreta) y `CORS_ORIGINS` (pon primero `http://localhost:5173` y, cuando exista, la URL del frontend).
+3. Render ejecuta `npm ci --prefix backend && npm ci --prefix api` y `npm start --prefix api`, y revisa `/api/salud`.
+4. Comprueba `https://<tu-api>.onrender.com/api/productos`. En el plan gratuito el servicio se duerme tras unos 15 minutos sin uso y la primera petición tarda cerca de un minuto.
+
+**2. Frontend en Vercel** (`frontend/vercel.json`)
+1. En Vercel: *Add New → Project*, importa el repositorio y en *Root Directory* elige `frontend`.
+2. Variables de entorno (todas públicas): `VITE_API_URL=https://<tu-api>.onrender.com/api`, `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
+3. Despliega. `vercel.json` redirige todas las rutas a `index.html` para que `/camisetas/escudo` o `/admin` funcionen al recargar.
+4. Vuelve a Render y agrega la URL de Vercel a `CORS_ORIGINS` (separada por coma).
+
+**3. Verificación publicada:** catálogo, detalle, pedido de prueba, `/admin` con el administrador y vista móvil, igual que en la etapa 5.
+
+Los secretos se escriben **solo** en el panel de cada proveedor. Antes de cada `git push`, revisa que `git status` no muestre archivos `.env`.
 
 ## Bitácora por etapas
 
@@ -328,3 +352,24 @@ Pruebas automáticas: `npm test` en `backend/` (7), `api/` (11) y `frontend/` (9
 - **Rol en `app_metadata`:** el usuario puede editar su `user_metadata` pero no su `app_metadata`; por eso el rol de administrador se guarda ahí y el servidor lo revisa en cada solicitud.
 - **Retirar sin perder historial:** `order_items` referencia a la variante con `on delete restrict`, y el servicio desactiva en lugar de borrar cuando hay ventas.
 - **Inyección de dependencias:** el mismo `crearApp` funciona con Supabase en producción y con memoria y un verificador falso en las pruebas.
+
+### Etapa 6 — Entrega y despliegue 🟡 (en curso)
+
+**Qué cambió hasta ahora**
+- `render.yaml`: blueprint de la API en Render, con comprobación de salud y variables secretas que se escriben en el panel.
+- `frontend/vercel.json`: compilación de Vite y reescritura de rutas para la SPA.
+- `.gitignore` ignora también `.claude/` (herramientas locales).
+- Sección **Despliegue** en este README.
+
+**Verificado**
+- Clon limpio del repositorio en otra carpeta: no contiene ningún `.env`. El build de Render (`npm ci` en backend y api) funcionó; pruebas: backend 7/7 y API 11/11. La API arrancó sin `.env` en modo memoria y respondió `/api/salud` y `/api/productos`. Frontend: `npm ci`, 9/9 pruebas y build correcto.
+- Historial de Git revisado: la clave secreta de Supabase no aparece en ningún commit.
+
+**Pendiente**
+- Subir el repositorio privado a GitHub y agregar aquí su URL.
+- Publicar la API (Render) y el frontend (Vercel) y verificar la versión publicada.
+
+**Decisiones técnicas para explicar**
+- **Infraestructura como código:** `render.yaml` y `vercel.json` documentan cómo se construye y arranca cada parte, así cualquiera puede repetir el despliegue.
+- **Secretos fuera del repositorio:** las claves privadas se escriben solo en el proveedor (`sync: false`). El frontend publicado solo recibe valores públicos (`VITE_*`).
+- **Monorepo con tres carpetas:** Render instala `backend/` y `api/` porque la API usa el backend como dependencia local (`file:../backend`); Vercel solo necesita `frontend/`.
