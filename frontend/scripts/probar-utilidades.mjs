@@ -1,7 +1,7 @@
-// Pruebas rápidas de la lógica pura (filtros, orden, stock y validación).
+// Pruebas rápidas de la lógica pura (filtros, orden, stock, carrito y validación).
 // Uso: node frontend/scripts/probar-utilidades.mjs
 import assert from 'node:assert/strict';
-import { productos } from '../src/js/datos.js';
+import { productos } from '../src/lib/datos.js';
 import {
   filtrarProductos,
   ordenarProductos,
@@ -9,8 +9,16 @@ import {
   disponibilidad,
   variantesDe,
   normalizar,
-} from '../src/js/utilidades.js';
-import { validarPedido } from '../src/js/validacion.js';
+} from '../src/lib/utilidades.js';
+import { validarPedido } from '../src/lib/validacion.js';
+import {
+  agregarArticulo,
+  cambiarCantidad,
+  eliminarArticulo,
+  contarArticulos,
+  calcularSubtotal,
+  calcularEnvio,
+} from '../src/lib/carrito.js';
 
 const nombres = (lista) => lista.map((p) => p.slug);
 let pruebas = 0;
@@ -74,6 +82,31 @@ prueba('validación del pedido', () => {
   assert.deepEqual(correcto, {});
   assert.ok(validarPedido({ telefono: '6041234567' }).telefono); // fijo, no celular
   assert.ok(validarPedido({ email: 'ana@correo' }).email);
+});
+
+prueba('el carrito no muta el arreglo y respeta el stock', () => {
+  const camiseta = { id: 'escudo-negro-XL', precio: 74900, stock: 2 };
+  const vacio = [];
+  const uno = agregarArticulo(vacio, camiseta);
+  assert.equal(vacio.length, 0); // el original no cambia
+  const tres = agregarArticulo(agregarArticulo(uno, camiseta), camiseta);
+  assert.equal(tres[0].cantidad, 2); // tope de stock
+  assert.equal(cambiarCantidad(tres, camiseta.id, 50)[0].cantidad, 2);
+  assert.equal(cambiarCantidad(tres, camiseta.id, 0).length, 0);
+  assert.equal(eliminarArticulo(tres, camiseta.id).length, 0);
+  assert.deepEqual(agregarArticulo([], { ...camiseta, stock: 0 }), []); // agotada no entra
+});
+
+prueba('totales y envío', () => {
+  const articulos = [
+    { id: 'a', precio: 69900, cantidad: 1 },
+    { id: 'b', precio: 74900, cantidad: 2 },
+  ];
+  assert.equal(contarArticulos(articulos), 3);
+  assert.equal(calcularSubtotal(articulos), 219700);
+  assert.equal(calcularEnvio(219700), 0);
+  assert.equal(calcularEnvio(69900), 12000);
+  assert.equal(calcularEnvio(0), 0);
 });
 
 console.log(`\n${pruebas} pruebas superadas.`);

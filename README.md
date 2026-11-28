@@ -12,7 +12,7 @@ misma aplicación: cada etapa amplía la anterior y deja un avance comprobable e
 |---|---|---|
 | 1 | Catálogo estático: HTML5 semántico, CSS, diseño adaptable y logo | ✅ Completada (tag `etapa-1`) |
 | 2 | Interacciones, filtros y carrito con JavaScript | ✅ Completada (tag `etapa-2`) |
-| 3 | Migración a React + Vite | ⏳ Pendiente |
+| 3 | Migración a React + Vite | ✅ Completada (tag `etapa-3`) |
 | 4 | Catálogo React consumiendo la API REST (Express) con `fetch` | ⏳ Pendiente |
 | 5 | Servicios conectados a Supabase: CRUD persistente y pedidos | ⏳ Pendiente |
 | 6 | Entrega: repositorio en GitHub y frontend publicado | ⏳ Pendiente |
@@ -25,7 +25,7 @@ misma aplicación: cada etapa amplía la anterior y deja un avance comprobable e
 React (frontend/)  →  API REST Express (api/)  →  Servicios y repositorios (backend/)  →  Supabase PostgreSQL
 ```
 
-- `frontend/` — hoy: HTML + CSS + JavaScript con módulos ES (etapa 2). Desde la etapa 3: React + Vite.
+- `frontend/` — React + Vite (desde la etapa 3).
 - `api/` — se crea en la etapa 4.
 - `backend/` — se crea en la etapa 4–5 (servicios, migraciones SQL y datos de demostración).
 
@@ -33,54 +33,77 @@ React (frontend/)  →  API REST Express (api/)  →  Servicios y repositorios (
 
 ```
 frontend/
-├── index.html            Inicio: presentación de la marca y destacados
-├── camisetas.html        Catálogo (lo pinta src/js/catalogo.js)
-├── producto.html         Detalle según ?slug= (src/js/producto.js)
-├── carrito.html          Carrito y pedido de demostración (src/js/pagina-carrito.js)
-├── public/
-│   ├── favicon.png       Monograma EA a 64 px
-│   └── img/
-│       ├── logo-ea.png           Logo recortado sin deformar
-│       ├── logo-original.jpg     Archivo del logo entregado
-│       └── productos/*.svg       30 imágenes originales (producto × color × vista), 4:5
+├── index.html                 Punto de entrada de Vite (<div id="root">)
+├── vite.config.js
+├── package.json               Scripts: dev, build, preview, test, imagenes
+├── public/                    Archivos servidos tal cual: favicon, logo e imágenes de camisetas
 ├── scripts/
-│   ├── generar-imagenes.mjs      Genera las imágenes a partir de src/js/datos.js
-│   └── probar-utilidades.mjs     Pruebas de filtros, orden, stock y validación
+│   ├── generar-imagenes.mjs   Genera las 30 imágenes SVG a partir de src/lib/datos.js
+│   └── probar-utilidades.mjs  Pruebas de filtros, orden, stock, carrito y validación
 └── src/
-    ├── js/
-    │   ├── datos.js              Productos, precios en COP enteros y stock por talla y color
-    │   ├── utilidades.js         Formato COP, variantes, filtros y orden (funciones puras)
-    │   ├── carrito.js            Carrito en localStorage y contador del encabezado
-    │   ├── catalogo.js           Página de catálogo: estados, filtros y orden
-    │   ├── producto.js           Página de detalle: selección de variante
-    │   ├── pagina-carrito.js     Página de carrito: cantidades y pedido
-    │   └── validacion.js         Reglas del formulario de pedido
-    └── styles/main.css   Estilos (mobile first, Flexbox y Grid)
+    ├── main.jsx               Monta <App /> dentro de <BrowserRouter>
+    ├── App.jsx                Rutas y estado del carrito (estado elevado)
+    ├── components/            Piezas reutilizables
+    │   ├── Encabezado.jsx         Logo, navegación y contador del carrito (props)
+    │   ├── Pie.jsx
+    │   ├── TarjetaProducto.jsx    Tarjeta del catálogo
+    │   ├── Filtros.jsx            Formulario controlado de búsqueda, talla y color
+    │   ├── SelectorOpciones.jsx   Grupo de chips radio/checkbox (filtros y detalle)
+    │   ├── Estado.jsx             Mensajes de carga, error y vacío
+    │   ├── ControlCantidad.jsx    − [n] + con tope de stock
+    │   ├── LineaCarrito.jsx       Fila del carrito
+    │   └── FormularioPedido.jsx   Formulario controlado con validación
+    ├── pages/                 Una por ruta: Inicio, Catalogo, Detalle, Carrito, NoEncontrada
+    ├── hooks/
+    │   ├── useCarrito.js          useState + localStorage + sincronización entre pestañas
+    │   ├── useProductos.js        Carga del catálogo con estados de carga y error
+    │   └── useTitulo.js           Título de la pestaña
+    ├── lib/                   Lógica sin React (se prueba en Node)
+    │   ├── datos.js               Productos, precios en COP enteros y stock por talla y color
+    │   ├── api.js                 Acceso a datos (hoy simulado; en la etapa 4, fetch a la API)
+    │   ├── utilidades.js          Formato COP, variantes, filtros y orden
+    │   ├── carrito.js             Reglas del carrito como funciones puras e inmutables
+    │   └── validacion.js          Reglas del formulario de pedido
+    └── styles/main.css        Estilos (mobile first, Flexbox y Grid)
 ```
+
+### Rutas
+
+| Ruta | Página |
+|---|---|
+| `/` | Inicio |
+| `/camisetas` | Catálogo con filtros |
+| `/camisetas/:slug?color=` | Detalle de una camiseta |
+| `/carrito` | Carrito y pedido de demostración |
+| cualquier otra | Página no encontrada |
 
 ## Cómo ejecutar
 
-Prerrequisitos: Node.js 20+ y Python 3 (u otro servidor estático).
-
-Desde la etapa 2 el sitio usa módulos de JavaScript (`<script type="module">`), que los navegadores
-no cargan con `file://`. Hay que servirlo por HTTP:
+Prerrequisitos: Node.js 20.19+ (o 22+) y npm.
 
 ```bash
 cd frontend
-python3 -m http.server 5500
+npm install
+npm run dev
 ```
 
-Abrir http://localhost:5500.
+Abrir http://localhost:5173.
 
-Pruebas de la lógica y regeneración de imágenes:
+Otros comandos (desde `frontend/`):
 
 ```bash
-node frontend/scripts/probar-utilidades.mjs
+npm test
 ```
 
 ```bash
-node frontend/scripts/generar-imagenes.mjs
+npm run build
 ```
+
+```bash
+npm run imagenes
+```
+
+`npm test` ejecuta las pruebas de la lógica, `npm run build` genera la versión de producción en `dist/` y `npm run imagenes` regenera los SVG.
 
 ---
 
@@ -145,3 +168,33 @@ node frontend/scripts/generar-imagenes.mjs
 - **El stock manda:** el carrito nunca supera el stock de la variante, pero el precio guardado en el navegador solo es informativo. En la etapa 5 el servidor recalculará el total con los precios vigentes.
 - **localStorage con `try/catch`:** si el almacenamiento está bloqueado o el dato está corrupto, el carrito empieza vacío en lugar de romper la página.
 - **Accesibilidad:** `aria-live` en conteo y mensajes, `role="alert"` en errores, etiquetas en los controles de cantidad y foco devuelto al control correcto tras cada cambio.
+
+### Etapa 3 — Migración a React + Vite ✅
+
+**Qué cambió**
+- `frontend/` ahora es un proyecto Vite con React 19 y React Router. Las páginas HTML sueltas se reemplazaron por rutas (`/camisetas`, `/camisetas/:slug`, `/carrito`), y el código anterior queda en el historial (`git checkout etapa-2`).
+- La lógica sin DOM de la etapa 2 se conservó tal cual en `src/lib/` (datos, utilidades y validación). El carrito se reescribió como **funciones puras e inmutables** que devuelven un arreglo nuevo, como necesita `useState`.
+- 9 componentes reutilizables y 5 páginas. `SelectorOpciones` sirve tanto para los filtros (checkbox) como para elegir color y talla en el detalle (radio).
+- Estado del carrito **elevado** a `App.jsx` con el hook `useCarrito`: el encabezado recibe la cantidad por props, el detalle recibe `onAgregar` y la página del carrito recibe `onCambiarCantidad`, `onEliminar` y `onVaciar`.
+- Filtros, orden, cantidad y pedido son **formularios controlados** (`value` + `onChange`).
+- `src/lib/api.js` concentra el acceso a datos con `async/await`: en la etapa 4 solo cambia su interior por `fetch` y los componentes siguen igual.
+
+**Qué probar** (con `npm run dev`)
+1. Los mismos pasos de la etapa 2 (búsqueda, Gris + XL, orden, sin resultados, `?simularError=1` + Reintentar, Escudo negro XL, carrito, formulario).
+2. Navegar con el menú: la página no se recarga (SPA) y el enlace activo queda subrayado.
+3. Agregar desde el detalle y ver que el contador del encabezado cambia al instante (estado compartido).
+4. `/camisetas/no-existe` y `/no-existe` → mensajes de no encontrado.
+
+**Verificado en esta etapa**:
+- `npm test` → 9 pruebas superadas (se agregaron las del carrito).
+- `npm run build` → compilación correcta.
+- En el navegador sobre `npm run dev`, con clics y teclado reales: inicio con destacados; búsqueda; Gris + XL → Armadura Básica, Hierro y Concreto con fotos grises; orden descendente; sin resultados y Limpiar filtros; carga → error → Reintentar; Escudo negro XL (1 unidad) que bloquea el segundo agregado; carrito con +, escribir 50 (queda en 10), eliminar (el foco pasa al título), recarga con el carrito conservado y envío de $12.000; formulario con 5 errores, teléfono fijo rechazado y pedido confirmado que vacía el carrito; rutas no encontradas; 4 columnas en escritorio, 2 en móvil sin desbordamiento y zoom `scale(1.07)` al pasar el cursor. En la consola solo aparece el error simulado a propósito.
+
+**Decisiones técnicas para explicar**
+- **Lifting state up y flujo unidireccional:** el carrito vive en el ancestro común (`App`). Los datos bajan por props y los cambios suben como llamadas a funciones; ningún hijo modifica el estado de otro directamente.
+- **Inmutabilidad:** `agregarArticulo` usa `map`, `filter` y el operador spread para devolver arreglos y objetos nuevos. Si se modificara el mismo arreglo, React no detectaría el cambio.
+- **Valores derivados:** la lista visible del catálogo y los totales del carrito se calculan en cada render a partir del estado; no se guardan en otro `useState` que podría desincronizarse.
+- **Claves estables en `map()`:** se usa `slug` o el `id` de la variante (`escudo-negro-XL`), nunca el índice, porque el orden cambia al filtrar u ordenar.
+- **Hooks personalizados:** `useCarrito` y `useProductos` agrupan estado y efectos para que las páginas se lean como interfaz.
+- **`useEffect` con limpieza:** el detalle ignora la respuesta si el usuario ya cambió de producto (`activo = false`), y `useCarrito` quita el listener de `storage` al desmontar.
+- **Renderizado condicional:** `cargando` → `error` → vacío → lista, en ese orden, tanto en el catálogo como en el detalle y el carrito.

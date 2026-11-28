@@ -5,7 +5,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 // Única fuente de verdad: los mismos datos que usa la tienda
-import { productos } from '../src/js/datos.js';
+import { productos } from '../src/lib/datos.js';
 
 const salida = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'img', 'productos');
 mkdirSync(salida, { recursive: true });

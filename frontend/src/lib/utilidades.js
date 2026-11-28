@@ -14,7 +14,7 @@ export function formatearCOP(valor) {
 
 /** Ruta de la imagen de un producto en un color y vista (frente | espalda) */
 export function rutaImagen(slug, color, vista = 'frente') {
-  return `public/img/productos/${slug}-${color}-${vista}.svg`;
+  return `/img/productos/${slug}-${color}-${vista}.svg`;
 }
 
 /** Convierte el objeto de stock en una lista plana de variantes (ciclos anidados) */
