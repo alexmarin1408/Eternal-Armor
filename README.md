@@ -15,12 +15,12 @@ misma aplicación: cada etapa amplía la anterior y deja un avance comprobable e
 | 3 | Migración a React + Vite | ✅ Completada (tag `etapa-3`) |
 | 4 | Catálogo React consumiendo la API REST (Express) con `fetch` | ✅ Completada (tag `etapa-4`) |
 | 5 | Servicios conectados a Supabase: CRUD persistente y pedidos | ✅ Completada (tag `etapa-5`) |
-| 6 | Entrega: repositorio en GitHub y frontend publicado | 🟡 En curso: repositorio en GitHub ✅; falta publicar API y frontend |
+| 6 | Entrega: repositorio en GitHub, API y frontend publicados | ✅ Publicada en Vercel |
 
 **Publicaciones**
 - Repositorio en GitHub (privado): https://github.com/alexmarin1408/Eternal-Armor
-- Frontend publicado: _pendiente (se publicará más adelante)_
-- API publicada: _pendiente_
+- Tienda publicada (frontend): https://eternal-armor.vercel.app
+- API publicada: https://eternal-armor-api.vercel.app/api/salud
 
 ## Alcance
 
@@ -175,22 +175,31 @@ Pruebas automáticas: `npm test` en `backend/` (7), `api/` (11) y `frontend/` (9
 
 ## Despliegue
 
-La configuración ya está en el repositorio. Orden recomendado: primero la API (para conocer su URL) y luego el frontend.
+La tienda está publicada en **Vercel** como dos proyectos del mismo repositorio:
 
-**1. API en Render** (`render.yaml` en la raíz)
-1. En Render: *New → Blueprint* y elige este repositorio (autoriza a Render a leerlo, aunque sea privado).
-2. Completa en el panel las variables marcadas como `sync: false`:
-   `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (secreta) y `CORS_ORIGINS` (pon primero `http://localhost:5173` y, cuando exista, la URL del frontend).
-3. Render ejecuta `npm ci --prefix backend && npm ci --prefix api` y `npm start --prefix api`, y revisa `/api/salud`.
-4. Comprueba `https://<tu-api>.onrender.com/api/productos`. En el plan gratuito el servicio se duerme tras unos 15 minutos sin uso y la primera petición tarda cerca de un minuto.
+| Proyecto | Root Directory | URL |
+| --- | --- | --- |
+| `eternal-armor-api` (Express) | `api` | https://eternal-armor-api.vercel.app/api |
+| `eternal-armor` (Vite) | `frontend` | https://eternal-armor.vercel.app |
+
+**1. API en Vercel** (`api/index.js` + `api/vercel.json`)
+- `api/index.js` exporta la app de Express (`export default app`); Vercel la ejecuta como función. En local se sigue usando `src/server.js` con `app.listen`. Ambos arman la app con `src/construir.js`.
+- `api/vercel.json` instala primero `backend/` (dependencia local `file:../backend`) y luego `api/`.
+- Variables en Vercel: `SUPABASE_URL`, `CORS_ORIGINS=https://eternal-armor.vercel.app` y `SUPABASE_SECRET_KEY` (tipo **Sensitive**, escrita por el dueño en el panel).
 
 **2. Frontend en Vercel** (`frontend/vercel.json`)
-1. En Vercel: *Add New → Project*, importa el repositorio y en *Root Directory* elige `frontend`.
-2. Variables de entorno (todas públicas): `VITE_API_URL=https://<tu-api>.onrender.com/api`, `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
-3. Despliega. `vercel.json` redirige todas las rutas a `index.html` para que `/camisetas/escudo` o `/admin` funcionen al recargar.
-4. Vuelve a Render y agrega la URL de Vercel a `CORS_ORIGINS` (separada por coma).
+- Variables (todas públicas): `VITE_API_URL=https://eternal-armor-api.vercel.app/api`, `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
+- `vercel.json` redirige todas las rutas a `index.html` para que `/camisetas/escudo` o `/admin` funcionen al recargar.
 
-**3. Verificación publicada:** catálogo, detalle, pedido de prueba, `/admin` con el administrador y vista móvil, igual que en la etapa 5.
+**3. Publicar una nueva versión** (desde la raíz del repositorio, con el CLI de Vercel):
+```bash
+VERCEL_ORG_ID=<id-del-equipo> VERCEL_PROJECT_ID=<id-del-proyecto> vercel deploy --prod
+```
+`.vercelignore` impide que se suban `.env`, `node_modules` o `dist`.
+
+**4. Supabase Auth:** en *Authentication → URL Configuration → Redirect URLs* están `https://eternal-armor.vercel.app/admin` y `http://localhost:5173/admin` (enlace de "recuperar contraseña").
+
+**Alternativa: API en Render** (`render.yaml`). Sigue disponible: *New → Blueprint*, completar `SUPABASE_URL`, `SUPABASE_SECRET_KEY` y `CORS_ORIGINS` en el panel, y apuntar `VITE_API_URL` a la URL de Render.
 
 Los secretos se escriben **solo** en el panel de cada proveedor. Antes de cada `git push`, revisa que `git status` no muestre archivos `.env`.
 
@@ -358,13 +367,15 @@ Los secretos se escriben **solo** en el panel de cada proveedor. Antes de cada `
 - **Retirar sin perder historial:** `order_items` referencia a la variante con `on delete restrict`, y el servicio desactiva en lugar de borrar cuando hay ventas.
 - **Inyección de dependencias:** el mismo `crearApp` funciona con Supabase en producción y con memoria y un verificador falso en las pruebas.
 
-### Etapa 6 — Entrega y despliegue 🟡 (en curso)
+### Etapa 6 — Entrega y despliegue ✅
 
 **Qué cambió hasta ahora**
 - `render.yaml`: blueprint de la API en Render, con comprobación de salud y variables secretas que se escriben en el panel.
 - `frontend/vercel.json`: compilación de Vite y reescritura de rutas para la SPA.
 - `.gitignore` ignora también `.claude/` (herramientas locales).
 - Sección **Despliegue** en este README.
+- Publicación en Vercel: `api/index.js`, `api/vercel.json`, `api/src/construir.js` (arranque compartido) y `.vercelignore`.
+- Clave secreta de Supabase rotada antes de publicar; la nueva solo está en `api/.env` (local) y en Vercel como variable *Sensitive*.
 
 **Verificado**
 - Clon limpio del repositorio en otra carpeta: no contiene ningún `.env`. El build de Render (`npm ci` en backend y api) funcionó; pruebas: backend 7/7 y API 11/11. La API arrancó sin `.env` en modo memoria y respondió `/api/salud` y `/api/productos`. Frontend: `npm ci`, 9/9 pruebas y build correcto.
@@ -372,11 +383,13 @@ Los secretos se escriben **solo** en el panel de cada proveedor. Antes de cada `
 
 - Repositorio subido a https://github.com/alexmarin1408/Eternal-Armor (privado): rama `main` y etiquetas `etapa-1` a `etapa-5`. Antes del push se revisó que ningún commit contuviera la clave secreta ni archivos `.env`. Una consulta anónima a la API de GitHub devuelve 404, lo que confirma que el repositorio es privado.
 
+- Versión publicada: la API responde `/api/salud` y lista 9 productos desde Supabase; `/api/admin/*` sin token responde 401; un pedido inválido responde 422 con CORS desde el frontend publicado. En la tienda: catálogo, detalle, carrito y `/admin` (con "¿Olvidaste tu contraseña?") funcionan, y rutas como `/camisetas/escudo` abren al recargar. Los archivos subidos a Vercel no incluyen ningún `.env` y `/.env` responde 404.
+
 **Pendiente**
-- Publicar la API (Render) y el frontend (Vercel) siguiendo la sección **Despliegue**, y verificar la versión publicada.
 - Invitar al instructor como colaborador del repositorio privado (Settings → Collaborators).
 
 **Decisiones técnicas para explicar**
 - **Infraestructura como código:** `render.yaml` y `vercel.json` documentan cómo se construye y arranca cada parte, así cualquiera puede repetir el despliegue.
 - **Secretos fuera del repositorio:** las claves privadas se escriben solo en el proveedor (`sync: false`). El frontend publicado solo recibe valores públicos (`VITE_*`).
-- **Monorepo con tres carpetas:** Render instala `backend/` y `api/` porque la API usa el backend como dependencia local (`file:../backend`); Vercel solo necesita `frontend/`.
+- **Monorepo con tres carpetas:** el proyecto de la API instala `backend/` y `api/` porque la API usa el backend como dependencia local (`file:../backend`); el del frontend solo necesita `frontend/`.
+- **Mismo código, dos formas de arrancar:** `app.listen` en local/Render y `export default app` en Vercel, sin duplicar la configuración.

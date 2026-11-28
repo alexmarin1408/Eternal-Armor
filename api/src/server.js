@@ -1,18 +1,7 @@
-// Arranque del servidor HTTP. La API y el backend corren en el mismo proceso.
-import { crearBackend } from '@eternal-armor/backend';
-import { crearApp } from './app.js';
-import { leerConfig } from './config.js';
+// Arranque del servidor HTTP (local y Render). La API y el backend corren en el mismo proceso.
+import { construirApp } from './construir.js';
 
-// Carga api/.env si existe (Node 20.12+). En producción las variables vienen del proveedor.
-try {
-  process.loadEnvFile(new URL('../.env', import.meta.url));
-} catch {
-  // sin archivo .env: se usan las variables del entorno
-}
-
-const config = leerConfig();
-const { servicios, verificarAdmin, origen } = crearBackend({ supabase: config.supabase });
-const app = crearApp({ servicios, config, verificarAdmin });
+const { app, config, origen } = construirApp();
 
 app.listen(config.puerto, () => {
   console.log(`API de Eternal Armor en http://localhost:${config.puerto}/api`);
