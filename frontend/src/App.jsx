@@ -36,34 +36,37 @@ export default function App() {
       <p className="franja-aviso">Envío gratis en Colombia por compras desde $200.000</p>
       <Encabezado cantidadCarrito={contarArticulos(carrito.articulos)} />
 
-      <Routes>
-        <Route path="/" element={<Inicio />} />
-        <Route path="/camisetas" element={<Catalogo />} />
-        <Route
-          path="/camisetas/:slug"
-          element={<Detalle articulos={carrito.articulos} onAgregar={carrito.agregar} />}
-        />
-        <Route
-          path="/carrito"
-          element={
-            <Carrito
-              articulos={carrito.articulos}
-              onCambiarCantidad={carrito.cambiar}
-              onEliminar={carrito.eliminar}
-              onVaciar={carrito.vaciar}
-            />
-          }
-        />
-        <Route
-          path="/admin"
-          element={
-            <Suspense fallback={<main id="contenido" className="contenedor seccion"><Estado tipo="carga" titulo="Cargando administración…" /></main>}>
-              <Admin />
-            </Suspense>
-          }
-        />
-        <Route path="*" element={<NoEncontrada />} />
-      </Routes>
+      {/* key = ruta: al cambiar de página el contenedor se vuelve a montar y su animación de entrada se repite */}
+      <div key={pathname} className="transicion-pagina">
+        <Routes>
+          <Route path="/" element={<Inicio />} />
+          <Route path="/camisetas" element={<Catalogo />} />
+          <Route
+            path="/camisetas/:slug"
+            element={<Detalle articulos={carrito.articulos} onAgregar={carrito.agregar} />}
+          />
+          <Route
+            path="/carrito"
+            element={
+              <Carrito
+                articulos={carrito.articulos}
+                onCambiarCantidad={carrito.cambiar}
+                onEliminar={carrito.eliminar}
+                onVaciar={carrito.vaciar}
+              />
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <Suspense fallback={<main id="contenido" className="contenedor seccion"><Estado tipo="carga" titulo="Cargando administración…" /></main>}>
+                <Admin />
+              </Suspense>
+            }
+          />
+          <Route path="*" element={<NoEncontrada />} />
+        </Routes>
+      </div>
 
       <Pie />
     </>

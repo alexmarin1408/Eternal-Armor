@@ -623,6 +623,51 @@ main > .migas { padding-top: 28px; }
 }
 
 /* Respeta a quienes prefieren menos movimiento: sin zoom ni transiciones */
+/* ---------- Transiciones entre páginas ----------
+   Cada página entra con un fundido y un leve desplazamiento; luego sus partes
+   aparecen escalonadas. Todo se desactiva con prefers-reduced-motion (abajo). */
+:root {
+  --curva-salida: cubic-bezier(.16, 1, .3, 1);
+  --t-pagina: 480ms;
+}
+@keyframes entrar-pagina { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes entrar-subir { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes entrar-derecha { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes entrar-imagen { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
+@keyframes fundido { from { opacity: 0; } to { opacity: 1; } }
+
+.transicion-pagina { animation: entrar-pagina var(--t-pagina) var(--curva-salida) both; }
+
+/* Inicio: el titular aparece por partes */
+.hero__contenido > * { animation: entrar-subir 700ms var(--curva-salida) both; }
+.hero__contenido > :nth-child(2) { animation-delay: 80ms; }
+.hero__contenido > :nth-child(3) { animation-delay: 160ms; }
+.hero__contenido > :nth-child(4) { animation-delay: 240ms; }
+.hero__contenido > :nth-child(5) { animation-delay: 320ms; }
+
+/* Tarjetas del catálogo: entrada escalonada (también las que aparecen al filtrar) */
+.grilla > li { animation: entrar-subir 560ms var(--curva-salida) both; }
+.grilla > li:nth-child(2) { animation-delay: 50ms; }
+.grilla > li:nth-child(3) { animation-delay: 100ms; }
+.grilla > li:nth-child(4) { animation-delay: 150ms; }
+.grilla > li:nth-child(5) { animation-delay: 200ms; }
+.grilla > li:nth-child(6) { animation-delay: 250ms; }
+.grilla > li:nth-child(7) { animation-delay: 300ms; }
+.grilla > li:nth-child(n+8) { animation-delay: 350ms; }
+
+/* Detalle: las fotos se asientan y la ficha entra desde la derecha */
+.galeria img { animation: entrar-imagen 650ms var(--curva-salida) both; }
+.galeria figure:nth-child(2) img { animation-delay: 90ms; }
+.detalle > .ficha > * { animation: entrar-derecha 560ms var(--curva-salida) both; }
+.detalle > .ficha > :nth-child(2) { animation-delay: 60ms; }
+.detalle > .ficha > :nth-child(3) { animation-delay: 120ms; }
+.detalle > .ficha > :nth-child(4) { animation-delay: 180ms; }
+.detalle > .ficha > :nth-child(n+5) { animation-delay: 240ms; }
+
+/* Carrito, estados y mensajes */
+.lineas > li { animation: entrar-subir 420ms var(--curva-salida) both; }
+.estado, .mensaje:not(:empty), .aviso-exito { animation: fundido 320ms ease-out both; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }

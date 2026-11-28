@@ -110,7 +110,9 @@ export default function Detalle({ articulos, onAgregar }) {
         <div className="galeria">
           {['frente', 'espalda'].map((vista) => (
             <figure key={vista}>
+              {/* key con el color: al cambiar de color la imagen nueva entra con un fundido */}
               <img
+                key={color}
                 src={rutaImagen(producto.slug, color, vista)}
                 onError={usarImagenGenerica(color, vista)}
                 width="800"
