@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { obtenerProductos } from '../lib/api.js';
 
-/** Carga el catálogo y expone los estados de carga y error */
+/** Carga el catálogo desde la API (GET /productos) y expone los estados de carga y error */
 export function useProductos() {
   const [productos, setProductos] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -14,7 +14,7 @@ export function useProductos() {
       setProductos(await obtenerProductos());
     } catch (e) {
       console.error(e);
-      setError('No pudimos cargar el catálogo.');
+      setError(e.message); // mensaje del cliente de la API (red, tiempo agotado o error del servidor)
     } finally {
       setCargando(false);
     }

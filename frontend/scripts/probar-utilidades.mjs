@@ -1,7 +1,10 @@
 // Pruebas rápidas de la lógica pura (filtros, orden, stock, carrito y validación).
 // Uso: node frontend/scripts/probar-utilidades.mjs
 import assert from 'node:assert/strict';
-import { productos } from '../src/lib/datos.js';
+// Datos de ejemplo con el mismo formato que devuelve la API (GET /api/productos)
+import { productosDemo } from '../../backend/src/datos/productos-demo.js';
+
+const productos = productosDemo();
 import {
   filtrarProductos,
   ordenarProductos,
@@ -35,7 +38,7 @@ prueba('la búsqueda ignora tildes y mayúsculas', () => {
 
 prueba('filtrar por color devuelve solo productos que se ofrecen en ese color', () => {
   const blancos = filtrarProductos(productos, { colores: ['blanco'] });
-  assert.ok(blancos.every((p) => 'blanco' in p.stock));
+  assert.ok(blancos.every((p) => p.variantes.some((v) => v.color === 'blanco')));
   assert.ok(!nombres(blancos).includes('medianoche-oversize'));
 });
 

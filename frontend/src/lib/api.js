@@ -1,27 +1,84 @@
-// Acceso a datos del catálogo.
-// Etapa 3: simula una petición asíncrona sobre los datos locales.
-// Etapa 4: estas mismas funciones harán fetch a la API REST, sin cambiar los componentes.
-import { productos } from './datos.js';
+// Cliente de la API REST de Eternal Armor.
+// La URL base sale de la variable de entorno VITE_API_URL (archivo frontend/.env).
+// Solo va aquí información pública: nunca se usa el prefijo VITE_ para un secreto.
 
-const RETARDO_MS = 600;
+const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api').replace(/\/$/, '');
+const TIEMPO_MAXIMO_MS = 10000;
 
-function esperar(ms) {
-  return new Promise((resolver) => setTimeout(resolver, ms));
+/** Error con el código HTTP y el código de negocio que devuelve la API */
+export class ErrorApi extends Error {
+  constructor(mensaje, { status = 0, codigo = 'RED', detalles } = {}) {
+    super(mensaje);
+    this.name = 'ErrorApi';
+    this.status = status;
+    this.codigo = codigo;
+    this.detalles = detalles;
+  }
 }
 
-function debeSimularError() {
-  return new URLSearchParams(window.location.search).has('simularError');
+/**
+ * Hace la petición, convierte la respuesta JSON y unifica los errores.
+ * Todas las respuestas correctas tienen la forma { datos }; los errores, { error: { codigo, mensaje } }.
+ */
+async function solicitar(ruta, { metodo = 'GET', cuerpo } = {}) {
+  const controlador = new AbortController();
+  const temporizador = setTimeout(() => controlador.abort(), TIEMPO_MAXIMO_MS);
+
+  let respuesta;
+  try {
+    respuesta = await fetch(`${API_URL}${ruta}`, {
+      method: metodo,
+      headers: cuerpo ? { 'Content-Type': 'application/json' } : undefined,
+      body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+      signal: controlador.signal,
+    });
+  } catch (error) {
+    // fetch solo falla aquí si no hubo respuesta: servidor apagado, sin red, CORS o tiempo agotado
+    const mensaje = error.name === 'AbortError'
+      ? 'El servidor tardó demasiado en responder.'
+      : 'No pudimos conectar con el servidor.';
+    throw new ErrorApi(mensaje, { codigo: 'RED' });
+  } finally {
+    clearTimeout(temporizador);
+  }
+
+  const json = await respuesta.json().catch(() => null);
+  if (!respuesta.ok) {
+    throw new ErrorApi(json?.error?.mensaje ?? `Error ${respuesta.status} del servidor.`, {
+      status: respuesta.status,
+      codigo: json?.error?.codigo ?? 'HTTP',
+      detalles: json?.error?.detalles,
+    });
+  }
+  return json?.datos;
 }
 
-export async function obtenerProductos() {
-  await esperar(RETARDO_MS);
-  if (debeSimularError()) throw new Error('Error simulado de red');
-  return productos;
+/** GET /productos → lista de camisetas activas */
+export function obtenerProductos() {
+  return solicitar('/productos');
 }
 
-/** Devuelve el producto o null si no existe */
+/** GET /productos/:slug → la camiseta, o null si no existe (404) */
 export async function obtenerProducto(slug) {
-  await esperar(RETARDO_MS / 2);
-  if (debeSimularError()) throw new Error('Error simulado de red');
-  return productos.find((p) => p.slug === slug) ?? null;
+  try {
+    return await solicitar(`/productos/${encodeURIComponent(slug)}`);
+  } catch (error) {
+    if (error.status === 404) return null;
+    throw error;
+  }
+}
+
+/**
+ * POST /pedidos. Solo se envía qué variantes y cuántas: el servidor calcula precios y total.
+ * @param {object} cliente  datos del formulario
+ * @param {Array} articulos artículos del carrito
+ */
+export function crearPedido(cliente, articulos) {
+  return solicitar('/pedidos', {
+    metodo: 'POST',
+    cuerpo: {
+      cliente,
+      items: articulos.map((a) => ({ varianteId: a.id, cantidad: a.cantidad })),
+    },
+  });
 }

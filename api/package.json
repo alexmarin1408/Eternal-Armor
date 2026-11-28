@@ -1,0 +1,21 @@
+{
+  "name": "eternal-armor-api",
+  "version": "0.4.0",
+  "private": true,
+  "description": "Eternal Armor — API REST con Node.js y Express",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "dependencies": {
+    "@eternal-armor/backend": "file:../backend",
+    "cors": "^2.8.6",
+    "express": "^5.3.0"
+  }
+}

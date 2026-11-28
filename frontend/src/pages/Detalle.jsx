@@ -5,7 +5,7 @@ import Estado from '../components/Estado.jsx';
 import { useTitulo } from '../hooks/useTitulo.js';
 import { obtenerProducto } from '../lib/api.js';
 import { TALLAS } from '../lib/datos.js';
-import { formatearCOP, rutaImagen, coloresDe, nombreColor } from '../lib/utilidades.js';
+import { formatearCOP, rutaImagen, coloresDe, nombreColor, stockDe as stockVariante, varianteDe, usarImagenGenerica } from '../lib/utilidades.js';
 import { cantidadEnCarrito } from '../lib/carrito.js';
 
 /** Props: articulos (carrito actual) y onAgregar (sube el cambio a App) */
@@ -36,11 +36,11 @@ export default function Detalle({ articulos, onAgregar }) {
         if (encontrado) {
           const colores = coloresDe(encontrado);
           const colorUrl = parametros.get('color');
-          const conStock = colores.find((c) => TALLAS.some((t) => (encontrado.stock[c][t] ?? 0) > 0));
+          const conStock = colores.find((c) => TALLAS.some((t) => stockVariante(encontrado, c, t) > 0));
           setColor(colores.includes(colorUrl) ? colorUrl : conStock ?? colores[0]);
         }
       })
-      .catch(() => activo && setError('No pudimos cargar esta camiseta.'))
+      .catch((e) => activo && setError(e.message))
       .finally(() => activo && setCargando(false));
 
     return () => {
@@ -55,17 +55,18 @@ export default function Detalle({ articulos, onAgregar }) {
   if (error || !producto) {
     return (
       <main id="contenido" className="contenedor seccion">
-        <Estado tipo="error" titulo={error ?? 'No encontramos esta camiseta'}>
-          <p>Puede que el enlace esté incompleto o que el producto ya no exista.</p>
+        <Estado tipo="error" titulo={error ? 'No pudimos cargar esta camiseta' : 'No encontramos esta camiseta'}>
+          <p>{error ?? 'Puede que el enlace esté incompleto o que el producto ya no exista.'}</p>
           <Link className="boton" to="/camisetas">Volver al catálogo</Link>
         </Estado>
       </main>
     );
   }
 
-  const stockDe = (c, t) => producto.stock[c]?.[t] ?? 0;
-  const id = `${producto.slug}-${color}-${talla}`;
-  const stock = talla ? stockDe(color, talla) : 0;
+  const stockDe = (c, t) => stockVariante(producto, c, t);
+  const variante = talla ? varianteDe(producto, color, talla) : null;
+  const id = variante?.id; // id real de la variante que envía la API
+  const stock = variante?.stock ?? 0;
   const disponibles = stock - cantidadEnCarrito(articulos, id);
 
   let textoStock = 'Elige una talla para ver las unidades disponibles.';
@@ -81,7 +82,7 @@ export default function Detalle({ articulos, onAgregar }) {
 
   function agregar(evento) {
     evento.preventDefault();
-    if (!talla || disponibles <= 0) return;
+    if (!variante || disponibles <= 0) return;
     onAgregar({
       id,
       slug: producto.slug,
@@ -111,6 +112,7 @@ export default function Detalle({ articulos, onAgregar }) {
             <figure key={vista}>
               <img
                 src={rutaImagen(producto.slug, color, vista)}
+                onError={usarImagenGenerica(color, vista)}
                 width="800"
                 height="1000"
                 alt={`Camiseta ${producto.nombre} color ${nombreColor(color).toLowerCase()}, vista ${vista === 'frente' ? 'frontal' : 'de la espalda'}`}

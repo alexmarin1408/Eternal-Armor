@@ -13,97 +13,126 @@ misma aplicación: cada etapa amplía la anterior y deja un avance comprobable e
 | 1 | Catálogo estático: HTML5 semántico, CSS, diseño adaptable y logo | ✅ Completada (tag `etapa-1`) |
 | 2 | Interacciones, filtros y carrito con JavaScript | ✅ Completada (tag `etapa-2`) |
 | 3 | Migración a React + Vite | ✅ Completada (tag `etapa-3`) |
-| 4 | Catálogo React consumiendo la API REST (Express) con `fetch` | ⏳ Pendiente |
+| 4 | Catálogo React consumiendo la API REST (Express) con `fetch` | ✅ Completada (tag `etapa-4`) |
 | 5 | Servicios conectados a Supabase: CRUD persistente y pedidos | ⏳ Pendiente |
 | 6 | Entrega: repositorio en GitHub y frontend publicado | ⏳ Pendiente |
 
 **Publicaciones:** aún no hay repositorio remoto ni URL pública del frontend.
 
-## Arquitectura final prevista
+## Arquitectura
 
 ```
-React (frontend/)  →  API REST Express (api/)  →  Servicios y repositorios (backend/)  →  Supabase PostgreSQL
+React (frontend/)  ──fetch JSON──▶  API REST Express (api/)  ──▶  Servicios (backend/)  ──▶  Repositorio
+                                     rutas · validación ·          reglas de negocio          memoria (etapa 4)
+                                     controladores · errores                                  Supabase (etapa 5)
 ```
 
-- `frontend/` — React + Vite (desde la etapa 3).
-- `api/` — se crea en la etapa 4.
-- `backend/` — se crea en la etapa 4–5 (servicios, migraciones SQL y datos de demostración).
+| Carpeta | Responsabilidad | Tecnología |
+|---|---|---|
+| `frontend/` | Interfaz, estado del carrito, consumo de la API | React 19 + Vite + React Router |
+| `api/` | HTTP: rutas REST, CORS, validación de la solicitud, autenticación, manejo de errores | Node.js + Express 5 |
+| `backend/` | Reglas de negocio, validaciones del servidor, repositorios y datos de demostración | JavaScript (módulo local `@eternal-armor/backend`) |
 
-## Estructura actual
+La API importa el backend como dependencia local (`"@eternal-armor/backend": "file:../backend"`) y ambos
+corren en el mismo proceso. Los servicios reciben el repositorio por parámetro: hoy se usa uno **en memoria**
+(los cambios se pierden al reiniciar) y en la etapa 5 se cambia por uno de **Supabase** sin tocar la API.
+
+## Estructura
 
 ```
+api/
+├── .env.example               Variables de ejemplo (copiar como .env)
+├── src/
+│   ├── server.js              Arranque: lee .env, crea el backend y escucha el puerto
+│   ├── app.js                 crearApp(): CORS, JSON, rutas y manejo de errores
+│   ├── config.js              Lectura de variables de entorno
+│   ├── rutas/index.js         Rutas públicas y de administración
+│   ├── controladores/         HTTP ↔ servicios (productos, pedidos)
+│   └── middlewares/           autenticacion.js · validar.js · errores.js
+└── test/api.test.js           Pruebas HTTP (node:test + fetch)
+
+backend/
+├── src/
+│   ├── index.js               crearBackend() y exportaciones públicas
+│   ├── dominio/               Constantes, ErrorAplicacion y validaciones del servidor
+│   ├── servicios/             productos.servicio.js · pedidos.servicio.js
+│   ├── repositorios/memoria/  Repositorio en memoria (etapa 4)
+│   └── datos/productos-demo.js  8 camisetas de demostración
+└── test/servicios.test.js     Pruebas de reglas de negocio
+
 frontend/
-├── index.html                 Punto de entrada de Vite (<div id="root">)
-├── vite.config.js
-├── package.json               Scripts: dev, build, preview, test, imagenes
-├── public/                    Archivos servidos tal cual: favicon, logo e imágenes de camisetas
-├── scripts/
-│   ├── generar-imagenes.mjs   Genera las 30 imágenes SVG a partir de src/lib/datos.js
-│   └── probar-utilidades.mjs  Pruebas de filtros, orden, stock, carrito y validación
+├── .env.example               VITE_API_URL
+├── public/                    Favicon, logo e imágenes (36 SVG: 30 de producto + 6 genéricas)
+├── scripts/                   generar-imagenes.mjs · probar-utilidades.mjs
 └── src/
-    ├── main.jsx               Monta <App /> dentro de <BrowserRouter>
-    ├── App.jsx                Rutas y estado del carrito (estado elevado)
-    ├── components/            Piezas reutilizables
-    │   ├── Encabezado.jsx         Logo, navegación y contador del carrito (props)
-    │   ├── Pie.jsx
-    │   ├── TarjetaProducto.jsx    Tarjeta del catálogo
-    │   ├── Filtros.jsx            Formulario controlado de búsqueda, talla y color
-    │   ├── SelectorOpciones.jsx   Grupo de chips radio/checkbox (filtros y detalle)
-    │   ├── Estado.jsx             Mensajes de carga, error y vacío
-    │   ├── ControlCantidad.jsx    − [n] + con tope de stock
-    │   ├── LineaCarrito.jsx       Fila del carrito
-    │   └── FormularioPedido.jsx   Formulario controlado con validación
-    ├── pages/                 Una por ruta: Inicio, Catalogo, Detalle, Carrito, NoEncontrada
-    ├── hooks/
-    │   ├── useCarrito.js          useState + localStorage + sincronización entre pestañas
-    │   ├── useProductos.js        Carga del catálogo con estados de carga y error
-    │   └── useTitulo.js           Título de la pestaña
-    ├── lib/                   Lógica sin React (se prueba en Node)
-    │   ├── datos.js               Productos, precios en COP enteros y stock por talla y color
-    │   ├── api.js                 Acceso a datos (hoy simulado; en la etapa 4, fetch a la API)
-    │   ├── utilidades.js          Formato COP, variantes, filtros y orden
-    │   ├── carrito.js             Reglas del carrito como funciones puras e inmutables
-    │   └── validacion.js          Reglas del formulario de pedido
-    └── styles/main.css        Estilos (mobile first, Flexbox y Grid)
+    ├── App.jsx, main.jsx
+    ├── components/            Encabezado, Pie, TarjetaProducto, Filtros, SelectorOpciones,
+    │                          Estado, ControlCantidad, LineaCarrito, FormularioPedido
+    ├── pages/                 Inicio, Catalogo, Detalle, Carrito, NoEncontrada
+    ├── hooks/                 useCarrito, useProductos, useTitulo
+    ├── lib/                   api.js (fetch), utilidades.js, carrito.js, validacion.js, datos.js
+    └── styles/main.css
 ```
 
-### Rutas
+## Endpoints de la API
 
-| Ruta | Página |
-|---|---|
-| `/` | Inicio |
-| `/camisetas` | Catálogo con filtros |
-| `/camisetas/:slug?color=` | Detalle de una camiseta |
-| `/carrito` | Carrito y pedido de demostración |
-| cualquier otra | Página no encontrada |
+Base: `http://localhost:3000/api`. Respuestas correctas: `{ "datos": ... }`. Errores: `{ "error": { "codigo", "mensaje", "detalles?" } }`.
 
-## Cómo ejecutar
+| Método | Ruta | Acceso | Descripción | Respuestas |
+|---|---|---|---|---|
+| GET | `/salud` | Público | Estado del servidor | 200 |
+| GET | `/productos` | Público | Camisetas activas con variantes | 200 |
+| GET | `/productos/:slug` | Público | Una camiseta activa | 200, 404 |
+| POST | `/pedidos` | Público | Crea un pedido de demostración; el servidor calcula el total y descuenta stock | 201, 409, 422 |
+| GET | `/admin/productos` | Admin | Todas las camisetas, incluidas las retiradas | 200, 401, 403 |
+| GET | `/admin/productos/:id` | Admin | Una camiseta por id | 200, 404 |
+| POST | `/admin/productos` | Admin | Crea una camiseta con sus variantes | 201, 409, 422 |
+| PUT | `/admin/productos/:id` | Admin | Reemplaza datos y variantes | 200, 404, 409, 422 |
+| PATCH | `/admin/productos/:id` | Admin | Cambia `precio` y/o `activo` | 200, 404, 422 |
+| PATCH | `/admin/productos/:id/variantes/:varianteId` | Admin | Cambia el `stock` de una variante | 200, 404, 422 |
+| DELETE | `/admin/productos/:id` | Admin | Elimina; si tiene pedidos, la **desactiva** | 200, 404 |
+| GET | `/admin/pedidos` | Admin | Lista de pedidos | 200 |
+
+Otros códigos: 400 (JSON mal formado), 404 (ruta inexistente), 500 (error interno sin detalles para el cliente).
+
+Ejemplo de pedido:
+
+```bash
+curl -X POST http://localhost:3000/api/pedidos -H "Content-Type: application/json" -d '{"cliente":{"nombre":"Ana Gómez","email":"ana@correo.co","telefono":"3001234567","ciudad":"Medellín","direccion":"Calle 10 # 40-20"},"items":[{"varianteId":"escudo-negro-M","cantidad":1}]}'
+```
+
+## Variables de entorno
+
+| Archivo | Variable | Uso |
+|---|---|---|
+| `api/.env` | `PORT` | Puerto de la API (3000) |
+| `api/.env` | `CORS_ORIGINS` | Orígenes permitidos separados por comas |
+| `api/.env` | `API_ADMIN_TOKEN` | **Secreto** temporal de administración (etapa 4) |
+| `frontend/.env` | `VITE_API_URL` | URL pública de la API |
+
+Los archivos `.env` están en `.gitignore`; en el repositorio solo hay `.env.example` con valores ficticios.
+Todo lo que empieza por `VITE_` queda visible en el navegador, por eso ahí nunca va un secreto.
+
+## Instalación y ejecución local
 
 Prerrequisitos: Node.js 20.19+ (o 22+) y npm.
 
 ```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Abrir http://localhost:5173.
-
-Otros comandos (desde `frontend/`):
-
-```bash
-npm test
+cd backend && npm test
 ```
 
 ```bash
-npm run build
+cd api && npm install && cp .env.example .env && npm run dev
 ```
 
 ```bash
-npm run imagenes
+cd frontend && npm install && cp .env.example .env && npm run dev
 ```
 
-`npm test` ejecuta las pruebas de la lógica, `npm run build` genera la versión de producción en `dist/` y `npm run imagenes` regenera los SVG.
+La API queda en http://localhost:3000/api y la tienda en http://localhost:5173. En `api/.env`, cambia
+`API_ADMIN_TOKEN` por un valor largo y aleatorio, por ejemplo con `node -e "console.log(crypto.randomBytes(24).toString('hex'))"`.
+
+Pruebas: `npm test` en `backend/` (7), `api/` (10) y `frontend/` (9).
 
 ---
 
@@ -198,3 +227,36 @@ npm run imagenes
 - **Hooks personalizados:** `useCarrito` y `useProductos` agrupan estado y efectos para que las páginas se lean como interfaz.
 - **`useEffect` con limpieza:** el detalle ignora la respuesta si el usuario ya cambió de producto (`activo = false`), y `useCarrito` quita el listener de `storage` al desmontar.
 - **Renderizado condicional:** `cargando` → `error` → vacío → lista, en ese orden, tanto en el catálogo como en el detalle y el carrito.
+
+### Etapa 4 — API REST con Express y consumo con `fetch` ✅
+
+**Qué cambió**
+- Nueva carpeta `backend/`: dominio (constantes, errores y validaciones del servidor), servicios de productos y pedidos, y un repositorio **en memoria** con la misma interfaz que tendrá el de Supabase. Los datos de demostración se movieron aquí.
+- Nueva carpeta `api/`: Express 5 con rutas REST públicas y de administración, controladores, middlewares de validación, autenticación temporal por token, CORS configurable y un manejador central de errores con códigos HTTP coherentes.
+- Las rutas de administración ya cubren el CRUD: crear (POST), consultar (GET), editar (PUT), cambiar precio, estado o stock (PATCH) y retirar (DELETE). Si la camiseta tiene pedidos, se desactiva en lugar de borrarse.
+- El pedido se calcula en el servidor: el navegador solo envía `varianteId` y `cantidad`. Se valida todo el stock antes de descontar nada y se responde 409 si falta alguna unidad.
+- El frontend consume la API con `fetch` + `async/await` (`src/lib/api.js`): tiempo máximo de 10 s, errores de red diferenciados de errores HTTP y mensajes del servidor visibles en la interfaz.
+- El carrito confirma el pedido contra la API. Si otro comprador se llevó la última unidad, el carrito se ajusta solo y el formulario conserva los datos.
+- Las variantes ahora llegan como lista `[{ id, color, talla, stock }]`, igual que la futura tabla `product_variants`.
+- Imagen genérica por color para camisetas creadas sin fotos propias.
+
+**Qué probar**
+1. `npm test` en `backend/`, `api/` y `frontend/`.
+2. Con API y frontend encendidos: el catálogo carga desde `GET /api/productos` (pestaña Red del navegador).
+3. Apagar la API y recargar → “No pudimos conectar con el servidor” → encender la API → Reintentar.
+4. Agregar Escudo negro XL al carrito, comprar esa misma unidad con `curl` y confirmar desde la tienda → 409 → el carrito se ajusta → confirmar de nuevo → número `EA-AAAAMMDD-000002`.
+5. `curl -X POST http://localhost:3000/api/admin/productos` sin token → 401.
+6. Crear una camiseta con el token y verla en `/camisetas` con la imagen genérica. Reiniciar la API → desaparece, porque aún no hay base de datos (etapa 5).
+
+**Verificado en esta etapa**
+- Pruebas automáticas: backend 7/7, API 10/10 (salud, catálogo, 404, CORS permitido y bloqueado, pedido con total del servidor y descuento de stock, 409 por agotado, 422, 400 por JSON inválido, 401 y 403, CRUD completo con desactivación) y frontend 9/9. `npm run build` correcto.
+- En el navegador con la API real: catálogo con 8 productos vía `GET /api/productos` (200); API apagada → mensaje de error → Reintentar; carrito con 3 variantes; compra simultánea de la última Escudo negra XL por `curl` → `POST /api/pedidos` 409 → carrito ajustado → segundo envío 201 con total de $161.800 calculado por el servidor y stock descontado (Monograma gris M 2→1, Armadura negra M 10→9). Por `curl`: crear sin token → 401; con token → 201 y la camiseta aparece en el catálogo con imagen genérica.
+
+**Decisiones técnicas para explicar**
+- **Capas:** ruta → middleware → controlador → servicio → repositorio. El controlador solo traduce HTTP, el servicio tiene las reglas y el repositorio sabe dónde se guardan los datos. Cambiar a Supabase solo afecta al repositorio.
+- **Inyección de dependencias:** `crearApp({ servicios, config })` y `crearServicios(repositorios)` reciben lo que necesitan; por eso las pruebas crean una app limpia en un puerto libre sin tocar datos reales.
+- **No confiar en el cliente:** el servidor vuelve a validar el formulario e ignora cualquier precio que venga del navegador.
+- **Atomicidad en memoria:** el repositorio revisa todo el stock y luego descuenta sin `await` intermedio, así nadie puede intercalar otro pedido. En Supabase se hará con una transacción SQL.
+- **Errores uniformes:** `ErrorAplicacion` lleva el estado HTTP y un `codigo` (`STOCK_INSUFICIENTE`, `VALIDACION`...). El frontend decide qué hacer según ese código, no según el texto.
+- **CORS y variables de entorno:** solo los orígenes de `CORS_ORIGINS` pueden llamar la API desde un navegador. `VITE_API_URL` es pública; `API_ADMIN_TOKEN` es secreta y solo vive en `api/.env`.
+- **Token temporal:** se compara con `timingSafeEqual` y responde 401 sin credenciales y 403 si son incorrectas. En la etapa 5 se reemplaza por Supabase Auth con rol de administrador.

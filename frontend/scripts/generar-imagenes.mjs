@@ -5,7 +5,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 // Única fuente de verdad: los mismos datos que usa la tienda
-import { productos } from '../src/lib/datos.js';
+import { semillaProductos as productos } from '../../backend/src/datos/productos-demo.js';
 
 const salida = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'img', 'productos');
 mkdirSync(salida, { recursive: true });
@@ -102,6 +102,13 @@ for (const producto of productos) {
       writeFileSync(join(salida, `${producto.slug}-${color}-${vista}.svg`), svg);
       total++;
     }
+  }
+}
+// Imágenes genéricas por color: se usan cuando una camiseta creada desde administración aún no tiene fotos
+for (const color of Object.keys(telas)) {
+  for (const vista of ['frente', 'espalda']) {
+    writeFileSync(join(salida, `generica-${color}-${vista}.svg`), camisetaSVG({ tela: color, corte: 'regular', estampado: 'liso' }, vista));
+    total++;
   }
 }
 console.log(`Generadas ${total} imágenes en ${salida}`);

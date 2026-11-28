@@ -1,0 +1,30 @@
+export function crearControladorPedidos({ pedidos }) {
+  return {
+    // POST /api/pedidos
+    async crear(req, res) {
+      const pedido = await pedidos.crear(req.body);
+      // Al cliente solo se le devuelve lo necesario para la confirmación
+      res.status(201).json({
+        datos: {
+          numero: pedido.numero,
+          subtotal: pedido.subtotal,
+          envio: pedido.envio,
+          total: pedido.total,
+          creadoEn: pedido.creadoEn,
+          items: pedido.items.map(({ nombre, color, talla, cantidad, precioUnitario }) => ({
+            nombre,
+            color,
+            talla,
+            cantidad,
+            precioUnitario,
+          })),
+        },
+      });
+    },
+
+    // GET /api/admin/pedidos
+    async listar(_req, res) {
+      res.json({ datos: await pedidos.listar() });
+    },
+  };
+}

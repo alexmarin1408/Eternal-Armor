@@ -5,18 +5,13 @@ import FormularioPedido from '../components/FormularioPedido.jsx';
 import Estado from '../components/Estado.jsx';
 import { useTitulo } from '../hooks/useTitulo.js';
 import { formatearCOP } from '../lib/utilidades.js';
+import { crearPedido } from '../lib/api.js';
 import {
   contarArticulos,
   calcularSubtotal,
   calcularEnvio,
   ENVIO_GRATIS_DESDE,
 } from '../lib/carrito.js';
-
-/** Número de pedido local de demostración. En la etapa 5 lo asignará la base de datos. */
-function generarNumeroPedido() {
-  const fecha = new Date().toISOString().slice(0, 10).replaceAll('-', '');
-  return `EA-${fecha}-${Math.floor(Math.random() * 9000 + 1000)}`;
-}
 
 export default function Carrito({ articulos, onCambiarCantidad, onEliminar, onVaciar }) {
   useTitulo('Carrito');
@@ -34,14 +29,22 @@ export default function Carrito({ articulos, onCambiarCantidad, onEliminar, onVa
     titulo.current.focus(); // el botón desaparece: el foco pasa al título
   }
 
-  function confirmar(datos) {
-    setPedido({
-      numero: generarNumeroPedido(),
-      nombre: datos.nombre.trim(),
-      email: datos.email.trim(),
-      total: subtotal + envio,
-    });
-    onVaciar();
+  /**
+   * Envía el pedido a la API (POST /pedidos). Si falla, el error sube al formulario para mostrarlo.
+   * Si falta stock, el carrito se ajusta a las unidades que el servidor dice que quedan.
+   */
+  async function confirmar(datos) {
+    try {
+      const respuesta = await crearPedido(datos, articulos);
+      setPedido({ ...respuesta, nombre: datos.nombre.trim(), email: datos.email.trim() });
+      onVaciar();
+    } catch (error) {
+      if (error.codigo === 'STOCK_INSUFICIENTE' && Array.isArray(error.detalles)) {
+        for (const faltante of error.detalles) onCambiarCantidad(faltante.varianteId, faltante.disponible);
+        error.message = 'Algunas camisetas ya no tienen las unidades que pediste. Ajustamos tu carrito; revisa y confirma de nuevo.';
+      }
+      throw error;
+    }
   }
 
   return (
@@ -58,7 +61,14 @@ export default function Carrito({ articulos, onCambiarCantidad, onEliminar, onVa
           <p>
             {pedido.nombre}, recibimos tu pedido por {formatearCOP(pedido.total)}. Te escribiremos a {pedido.email}.
           </p>
-          <p className="disponibilidad">Demostración local: en la etapa 5 el pedido se guardará en Supabase.</p>
+          <ul className="confirmacion__items">
+            {pedido.items.map((item) => (
+              <li key={`${item.nombre}-${item.color}-${item.talla}`}>
+                {item.cantidad} × {item.nombre} ({item.color}, {item.talla}) — {formatearCOP(item.precioUnitario * item.cantidad)}
+              </li>
+            ))}
+          </ul>
+          <p className="disponibilidad">Total calculado por el servidor con los precios vigentes. Pedido de demostración, sin cobro.</p>
           <Link className="boton" to="/camisetas">Seguir comprando</Link>
         </section>
       ) : articulos.length === 0 ? (

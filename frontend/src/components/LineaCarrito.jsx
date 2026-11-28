@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import ControlCantidad from './ControlCantidad.jsx';
-import { formatearCOP, nombreColor } from '../lib/utilidades.js';
+import { formatearCOP, nombreColor, usarImagenGenerica } from '../lib/utilidades.js';
 
 /** Una fila del carrito. Los cambios se informan al padre por props (onCambiarCantidad, onEliminar). */
 export default function LineaCarrito({ articulo, onCambiarCantidad, onEliminar }) {
@@ -12,6 +12,7 @@ export default function LineaCarrito({ articulo, onCambiarCantidad, onEliminar }
       <Link className="linea__media" to={`/camisetas/${articulo.slug}?color=${articulo.color}`}>
         <img
           src={articulo.imagen}
+          onError={usarImagenGenerica(articulo.color)}
           width="800"
           height="1000"
           alt={`Camiseta ${articulo.nombre} color ${color.toLowerCase()}`}

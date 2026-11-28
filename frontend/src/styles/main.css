@@ -455,3 +455,7 @@ main > .migas { padding-top: 24px; }
 }
 /* Títulos que reciben foco por código (no por teclado) no muestran contorno */
 [tabindex='-1']:focus { outline: none; }
+
+/* Etapa 4: mensajes del servidor y detalle de la confirmación */
+.error--bloque { padding: 10px 12px; border: 1px solid var(--alerta); background: #fdf3f2; font-size: .85rem; }
+.confirmacion__items { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: .9rem; }

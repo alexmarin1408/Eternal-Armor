@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import Filtros from '../components/Filtros.jsx';
 import TarjetaProducto from '../components/TarjetaProducto.jsx';
 import Estado from '../components/Estado.jsx';
@@ -14,23 +14,17 @@ export default function Catalogo() {
   const { productos, cargando, error, recargar } = useProductos();
   const [filtros, setFiltros] = useState(FILTROS_INICIALES);
   const [orden, setOrden] = useState('relevancia');
-  const [, setParametros] = useSearchParams();
 
   // Valor derivado: se calcula en cada render a partir del estado, no se guarda aparte
   const visibles = ordenarProductos(filtrarProductos(productos, filtros), orden);
-
-  function reintentar() {
-    setParametros({}); // quita ?simularError de la URL
-    recargar();
-  }
 
   function contenido() {
     if (cargando) return <Estado tipo="carga" titulo="Cargando camisetas…" />;
     if (error) {
       return (
-        <Estado tipo="error" titulo={error}>
-          <p>Revisa tu conexión e inténtalo de nuevo.</p>
-          <button className="boton" type="button" onClick={reintentar}>Reintentar</button>
+        <Estado tipo="error" titulo="No pudimos cargar el catálogo">
+          <p>{error}</p>
+          <button className="boton" type="button" onClick={recargar}>Reintentar</button>
         </Estado>
       );
     }

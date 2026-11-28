@@ -17,24 +17,37 @@ export function rutaImagen(slug, color, vista = 'frente') {
   return `/img/productos/${slug}-${color}-${vista}.svg`;
 }
 
-/** Convierte el objeto de stock en una lista plana de variantes (ciclos anidados) */
-export function variantesDe(producto) {
-  const variantes = [];
-  for (const color of Object.keys(producto.stock)) {
-    for (const talla of TALLAS) {
-      variantes.push({
-        id: `${producto.slug}-${color}-${talla}`,
-        color,
-        talla,
-        stock: producto.stock[color][talla] ?? 0,
-      });
-    }
-  }
-  return variantes;
+/**
+ * Manejador onError para <img>: si la camiseta no tiene foto propia (por ejemplo, recién creada
+ * desde administración), se muestra la imagen genérica de su color. Solo se intenta una vez.
+ */
+export function usarImagenGenerica(color, vista = 'frente') {
+  return (evento) => {
+    const respaldo = `/img/productos/generica-${color}-${vista}.svg`;
+    if (!evento.currentTarget.src.endsWith(respaldo)) evento.currentTarget.src = respaldo;
+  };
 }
 
+/** Variantes que envía la API: [{ id, color, talla, stock }] */
+export function variantesDe(producto) {
+  return producto.variantes ?? [];
+}
+
+/** Colores sin repetir, en el orden en que aparecen las variantes */
 export function coloresDe(producto) {
-  return Object.keys(producto.stock);
+  const colores = [];
+  for (const variante of variantesDe(producto)) {
+    if (!colores.includes(variante.color)) colores.push(variante.color);
+  }
+  return colores;
+}
+
+export function varianteDe(producto, color, talla) {
+  return variantesDe(producto).find((v) => v.color === color && v.talla === talla) ?? null;
+}
+
+export function stockDe(producto, color, talla) {
+  return varianteDe(producto, color, talla)?.stock ?? 0;
 }
 
 export function stockTotal(producto) {

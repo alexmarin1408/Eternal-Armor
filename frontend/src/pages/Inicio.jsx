@@ -46,7 +46,7 @@ export default function Inicio() {
           <Link className="nav__enlace" to="/camisetas">Ver todo</Link>
         </div>
         {cargando && <p role="status">Cargando destacados…</p>}
-        {error && <p role="alert">{error} <Link to="/camisetas">Ir al catálogo</Link></p>}
+        {error && <p role="alert">No pudimos cargar los destacados: {error}</p>}
         {!cargando && !error && (
           <ul className="grilla">
             {destacados.map((producto) => (

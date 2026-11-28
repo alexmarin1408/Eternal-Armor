@@ -6,6 +6,7 @@ import {
   tallasDisponibles,
   disponibilidad,
   nombreColor,
+  usarImagenGenerica,
 } from '../lib/utilidades.js';
 
 /**
@@ -34,6 +35,7 @@ export default function TarjetaProducto({ producto, colorPreferido }) {
             width="800"
             height="1000"
             loading="lazy"
+            onError={usarImagenGenerica(color)}
             alt={`Camiseta ${producto.nombre} en color ${nombreColor(color).toLowerCase()}, vista frontal`}
           />
           {etiqueta}

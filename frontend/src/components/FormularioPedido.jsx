@@ -19,6 +19,8 @@ const CAMPOS = [
 export default function FormularioPedido({ onConfirmar }) {
   const [datos, setDatos] = useState(VACIO);
   const [errores, setErrores] = useState({});
+  const [enviando, setEnviando] = useState(false);
+  const [errorServidor, setErrorServidor] = useState('');
   const formulario = useRef(null);
 
   function alCambiar(evento) {
@@ -31,18 +33,32 @@ export default function FormularioPedido({ onConfirmar }) {
     }
   }
 
-  function alEnviar(evento) {
+  function enfocar(campo) {
+    formulario.current?.elements[campo]?.focus();
+  }
+
+  async function alEnviar(evento) {
     evento.preventDefault();
+    if (enviando) return; // evita pedidos duplicados por doble clic
+    setErrorServidor('');
+
     const encontrados = validarPedido(datos);
     setErrores(encontrados);
-
     const primero = Object.keys(encontrados)[0];
-    if (primero) {
-      formulario.current.elements[primero].focus();
-      return;
+    if (primero) return enfocar(primero);
+
+    setEnviando(true);
+    try {
+      await onConfirmar(datos); // el padre llama a la API
+    } catch (error) {
+      // El servidor valida de nuevo: si devuelve errores por campo (422) se muestran igual
+      if (error.codigo === 'VALIDACION' && error.detalles) {
+        setErrores(error.detalles);
+        enfocar(Object.keys(error.detalles)[0]);
+      }
+      setErrorServidor(error.message);
+      setEnviando(false);
     }
-    onConfirmar(datos);
-    setDatos(VACIO);
   }
 
   function propsDeCampo(nombre) {
@@ -91,7 +107,10 @@ export default function FormularioPedido({ onConfirmar }) {
         <p id="error-direccion" className="error">{errores.direccion}</p>
       </div>
 
-      <button className="boton" type="submit">Confirmar pedido</button>
+      {errorServidor && <p className="error error--bloque" role="alert">{errorServidor}</p>}
+      <button className="boton" type="submit" disabled={enviando} aria-busy={enviando}>
+        {enviando ? 'Enviando pedido…' : 'Confirmar pedido'}
+      </button>
       <p className="disponibilidad">Pedido de demostración: no se realizan cobros reales.</p>
     </form>
   );
