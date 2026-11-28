@@ -35,32 +35,85 @@
     </div>
   </header>
 
-  <!-- Etapa 1: estructura del carrito vacío. En la etapa 2 se llenará con JavaScript y localStorage. -->
+  <!-- pagina-carrito.js pinta los artículos guardados en localStorage -->
   <main id="contenido" class="contenedor">
     <header class="catalogo__cabecera">
-      <h1 class="catalogo__titulo">Tu carrito</h1>
+      <h1 id="titulo-carrito" class="catalogo__titulo" tabindex="-1">Tu carrito</h1>
     </header>
 
-    <div class="carrito">
+    <p id="anuncio" class="visually-hidden" role="status"></p>
+
+    <div id="carrito" class="carrito">
       <section aria-labelledby="articulos-titulo">
         <h2 class="visually-hidden" id="articulos-titulo">Artículos</h2>
-        <div class="estado">
+        <ul id="lista-carrito" class="lineas" hidden></ul>
+        <div id="carrito-vacio" class="estado">
           <h2>Tu carrito está vacío</h2>
           <p>Explora el catálogo y elige tu próxima armadura.</p>
           <a class="boton" href="camisetas.html">Ver camisetas</a>
         </div>
       </section>
 
-      <aside class="resumen" aria-labelledby="resumen-titulo">
-        <h2 id="resumen-titulo" class="seccion__titulo" style="font-size:1.1rem">Resumen</h2>
+      <aside id="resumen" class="resumen" aria-labelledby="resumen-titulo" hidden>
+        <h2 id="resumen-titulo" class="resumen__titulo">Resumen</h2>
         <dl>
-          <dt>Subtotal</dt><dd><data value="0">$0</data></dd>
-          <dt>Envío</dt><dd>Gratis</dd>
+          <dt>Artículos</dt><dd id="cantidad-total">0</dd>
+          <dt>Subtotal</dt><dd id="subtotal">$ 0</dd>
+          <dt>Envío</dt><dd id="envio">Gratis</dd>
+          <dt class="resumen__total">Total</dt><dd id="total" class="resumen__total">$ 0</dd>
         </dl>
-        <button class="boton" type="button" disabled>Confirmar pedido</button>
-        <p class="disponibilidad">Pedido de demostración: no se realizan cobros reales.</p>
+        <p id="aviso-envio" class="disponibilidad"></p>
+
+        <form id="form-pedido" class="pedido" novalidate aria-labelledby="pedido-titulo">
+          <h3 id="pedido-titulo" class="resumen__titulo">Datos de entrega</h3>
+
+          <div class="campo">
+            <label for="nombre">Nombre completo</label>
+            <input id="nombre" name="nombre" autocomplete="name" aria-describedby="error-nombre">
+            <p id="error-nombre" class="error"></p>
+          </div>
+          <div class="campo">
+            <label for="email">Correo electrónico</label>
+            <input id="email" name="email" type="email" autocomplete="email" aria-describedby="error-email">
+            <p id="error-email" class="error"></p>
+          </div>
+          <div class="campo">
+            <label for="telefono">Celular</label>
+            <input id="telefono" name="telefono" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="3001234567" aria-describedby="error-telefono">
+            <p id="error-telefono" class="error"></p>
+          </div>
+          <div class="campo">
+            <label for="ciudad">Ciudad</label>
+            <select id="ciudad" name="ciudad" aria-describedby="error-ciudad">
+              <option value="">Selecciona…</option>
+              <option>Medellín</option>
+              <option>Bogotá</option>
+              <option>Cali</option>
+              <option>Barranquilla</option>
+              <option>Bucaramanga</option>
+              <option>Otra</option>
+            </select>
+            <p id="error-ciudad" class="error"></p>
+          </div>
+          <div class="campo">
+            <label for="direccion">Dirección</label>
+            <input id="direccion" name="direccion" autocomplete="street-address" placeholder="Calle 10 # 40-20, apto 301" aria-describedby="error-direccion">
+            <p id="error-direccion" class="error"></p>
+          </div>
+
+          <button class="boton" type="submit">Confirmar pedido</button>
+          <p class="disponibilidad">Pedido de demostración: no se realizan cobros reales.</p>
+        </form>
       </aside>
     </div>
+
+    <section id="confirmacion" class="estado confirmacion" hidden>
+      <h2 tabindex="-1">¡Pedido confirmado!</h2>
+      <p>Número de pedido: <strong id="numero-pedido"></strong></p>
+      <p id="resumen-pedido"></p>
+      <p class="disponibilidad">Demostración local: en la etapa 5 el pedido se guardará en Supabase.</p>
+      <a class="boton" href="camisetas.html">Seguir comprando</a>
+    </section>
   </main>
 
   <footer class="pie">
@@ -83,5 +136,6 @@
     </div>
     <div class="contenedor"><small>© 2026 Eternal Armor. Tienda de demostración: no se realizan cobros reales.</small></div>
   </footer>
+  <script type="module" src="src/js/pagina-carrito.js"></script>
 </body>
 </html>

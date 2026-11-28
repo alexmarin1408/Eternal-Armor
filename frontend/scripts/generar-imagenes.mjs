@@ -4,6 +4,8 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+// Única fuente de verdad: los mismos datos que usa la tienda
+import { productos } from '../src/js/datos.js';
 
 const salida = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'img', 'productos');
 mkdirSync(salida, { recursive: true });
@@ -62,17 +64,6 @@ const estampados = {
   }),
 };
 
-const productos = [
-  { slug: 'armadura-basica-negra', tela: 'negro', corte: 'regular', estampado: 'liso' },
-  { slug: 'escudo-blanco', tela: 'blanco', corte: 'regular', estampado: 'escudo' },
-  { slug: 'monograma-gris', tela: 'gris', corte: 'regular', estampado: 'monograma' },
-  { slug: 'medianoche-oversize', tela: 'negro', corte: 'oversize', estampado: 'palabra' },
-  { slug: 'calle-10', tela: 'blanco', corte: 'oversize', estampado: 'calle' },
-  { slug: 'hierro-gris', tela: 'gris', corte: 'regular', estampado: 'franjas' },
-  { slug: 'guardia-nocturna', tela: 'negro', corte: 'regular', estampado: 'luna' },
-  { slug: 'concreto', tela: 'gris', corte: 'oversize', estampado: 'concreto' },
-];
-
 function camisetaSVG({ tela, corte, estampado }, vista) {
   const t = telas[tela];
   const arte = estampados[estampado](t.tinta)[vista];
@@ -103,9 +94,14 @@ function camisetaSVG({ tela, corte, estampado }, vista) {
 </svg>`;
 }
 
+let total = 0;
 for (const producto of productos) {
-  for (const vista of ['frente', 'espalda']) {
-    writeFileSync(join(salida, `${producto.slug}-${vista}.svg`), camisetaSVG(producto, vista));
+  for (const color of Object.keys(producto.stock)) {
+    for (const vista of ['frente', 'espalda']) {
+      const svg = camisetaSVG({ tela: color, corte: producto.corte, estampado: producto.estampado }, vista);
+      writeFileSync(join(salida, `${producto.slug}-${color}-${vista}.svg`), svg);
+      total++;
+    }
   }
 }
-console.log(`Generadas ${productos.length * 2} imágenes en ${salida}`);
+console.log(`Generadas ${total} imágenes en ${salida}`);
