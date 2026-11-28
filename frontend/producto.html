@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Escudo Blanco | Eternal Armor</title>
+  <meta name="description" content="Camiseta blanca Escudo de Eternal Armor, algodón 220 g, tallas S a XL.">
+  <link rel="icon" type="image/png" href="public/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/styles/main.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <p class="franja-aviso">Envío gratis en Colombia por compras desde $200.000</p>
+
+  <header class="encabezado">
+    <div class="contenedor encabezado__barra">
+      <a class="marca" href="index.html" aria-label="Eternal Armor, ir al inicio">
+        <img class="marca__logo" src="public/img/logo-ea.png" alt="" width="284" height="300">
+        <span class="marca__nombre">Eternal Armor</span>
+      </a>
+      <nav aria-label="Principal">
+        <ul class="nav__lista">
+          <li><a class="nav__enlace" href="index.html">Inicio</a></li>
+          <li><a class="nav__enlace" href="camisetas.html">Camisetas</a></li>
+          <li>
+            <a class="nav__enlace" href="carrito.html">
+              Carrito <span class="carrito-contador">0</span><span class="visually-hidden"> artículos</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Etapa 1: ficha estática de un producto de ejemplo. En la etapa 2 se llenará según ?slug= -->
+  <main id="contenido" class="contenedor">
+    <nav class="migas" aria-label="Ruta de navegación" style="padding-top:24px">
+      <ol>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="camisetas.html">Camisetas</a></li>
+        <li aria-current="page">Escudo Blanco</li>
+      </ol>
+    </nav>
+
+    <article class="detalle">
+      <div class="galeria">
+        <figure>
+          <img src="public/img/productos/escudo-blanco-frente.svg" alt="Camiseta blanca Escudo, vista frontal con escudo y monograma EA en negro" width="800" height="1000">
+        </figure>
+        <figure>
+          <img src="public/img/productos/escudo-blanco-espalda.svg" alt="Camiseta blanca Escudo, vista de la espalda con la frase Eternal Armor" width="800" height="1000">
+        </figure>
+      </div>
+
+      <div class="ficha">
+        <h1 class="ficha__nombre">Escudo Blanco</h1>
+        <p class="ficha__precio"><data value="74900">$74.900</data> <small>COP</small></p>
+        <p class="ficha__descripcion">
+          Camiseta de corte regular en algodón peinado de 220 g. Escudo con el monograma EA
+          estampado en el pecho y la marca en la espalda. Cuello en rib reforzado.
+        </p>
+
+        <form class="ficha" aria-label="Elegir variante">
+          <fieldset class="grupo">
+            <legend>Color</legend>
+            <div class="opciones">
+              <label class="chip"><input type="radio" name="color" value="blanco" required><span><i class="muestra muestra--blanco" aria-hidden="true"></i>Blanco</span></label>
+              <label class="chip"><input type="radio" name="color" value="negro"><span><i class="muestra muestra--negro" aria-hidden="true"></i>Negro</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="grupo">
+            <legend>Talla</legend>
+            <div class="opciones">
+              <label class="chip"><input type="radio" name="talla" value="S" required><span>S</span></label>
+              <label class="chip"><input type="radio" name="talla" value="M"><span>M</span></label>
+              <label class="chip"><input type="radio" name="talla" value="L"><span>L</span></label>
+              <label class="chip"><input type="radio" name="talla" value="XL" disabled><span>XL</span></label>
+            </div>
+          </fieldset>
+
+          <p class="ficha__stock">Elige color y talla para ver las unidades disponibles. <span class="disponibilidad--agotado">XL agotada.</span></p>
+
+          <button class="boton" type="submit" disabled>Agregar al carrito</button>
+        </form>
+
+        <ul class="ficha__detalles">
+          <li>100 % algodón, 220 g/m²</li>
+          <li>Estampado en serigrafía</li>
+          <li>Lavar al revés en agua fría</li>
+        </ul>
+      </div>
+    </article>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor pie__contenido">
+      <div>
+        <p class="pie__marca">Eternal Armor</p>
+        <p>Camisetas urbanas. Proyecto académico — ESUMER, Desarrollo Web Full Stack.</p>
+      </div>
+      <nav aria-label="Tienda">
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="camisetas.html">Camisetas</a></li>
+          <li><a href="carrito.html">Carrito</a></li>
+        </ul>
+      </nav>
+      <address>
+        Medellín, Colombia<br>
+        <a href="mailto:hola@eternalarmor.example">hola@eternalarmor.example</a>
+      </address>
+    </div>
+    <div class="contenedor"><small>© 2026 Eternal Armor. Tienda de demostración: no se realizan cobros reales.</small></div>
+  </footer>
+</body>
+</html>

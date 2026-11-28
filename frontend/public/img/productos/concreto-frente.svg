@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" color="#8d8f92">
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#efefef"/><stop offset="1" stop-color="#dedede"/>
+    </linearGradient>
+    <linearGradient id="luz" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".14"/>
+      <stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".16"/>
+    </linearGradient>
+    <clipPath id="tela"><path d="M325 150 Q400 220 475 150 L625 190 L755 360 L665 420 L620 380 L626 870 Q400 888 174 870 L180 380 L135 420 L45 360 L175 190 Z"/></clipPath>
+  </defs>
+  <rect width="800" height="1000" fill="url(#fondo)"/>
+  <ellipse cx="400" cy="905" rx="250" ry="26" fill="#000" opacity=".12"/>
+  <path d="M325 150 Q400 220 475 150 L625 190 L755 360 L665 420 L620 380 L626 870 Q400 888 174 870 L180 380 L135 420 L45 360 L175 190 Z" fill="#8d8f92" stroke="#6c6e71" stroke-width="3" stroke-linejoin="round"/>
+  <g clip-path="url(#tela)">
+    <rect x="310" y="320" width="38" height="38" fill="none" stroke="#111111" stroke-width="3"/><rect x="356" y="320" width="38" height="38" fill="#111111" stroke="#111111" stroke-width="3"/><rect x="402" y="320" width="38" height="38" fill="none" stroke="#111111" stroke-width="3"/><rect x="448" y="320" width="38" height="38" fill="#111111" stroke="#111111" stroke-width="3"/><rect x="310" y="366" width="38" height="38" fill="#111111" stroke="#111111" stroke-width="3"/><rect x="356" y="366" width="38" height="38" fill="none" stroke="#111111" stroke-width="3"/><rect x="402" y="366" width="38" height="38" fill="#111111" stroke="#111111" stroke-width="3"/><rect x="448" y="366" width="38" height="38" fill="none" stroke="#111111" stroke-width="3"/><rect x="310" y="412" width="38" height="38" fill="none" stroke="#111111" stroke-width="3"/><rect x="356" y="412" width="38" height="38" fill="#111111" stroke="#111111" stroke-width="3"/><rect x="402" y="412" width="38" height="38" fill="none" stroke="#111111" stroke-width="3"/><rect x="448" y="412" width="38" height="38" fill="#111111" stroke="#111111" stroke-width="3"/><rect x="310" y="458" width="38" height="38" fill="#111111" stroke="#111111" stroke-width="3"/><rect x="356" y="458" width="38" height="38" fill="none" stroke="#111111" stroke-width="3"/><rect x="402" y="458" width="38" height="38" fill="#111111" stroke="#111111" stroke-width="3"/><rect x="448" y="458" width="38" height="38" fill="none" stroke="#111111" stroke-width="3"/>
+    <path d="M300 250 Q290 560 320 860 M500 250 Q512 560 480 860" stroke="#000" stroke-opacity=".06" stroke-width="18" fill="none"/>
+    <rect width="800" height="1000" fill="url(#luz)"/>
+  </g>
+  <path d="M330 150 Q400 215 470 150" fill="none" stroke="#6c6e71" stroke-width="16" stroke-linecap="round"/>
+</svg>

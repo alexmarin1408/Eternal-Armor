@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carrito | Eternal Armor</title>
+  <link rel="icon" type="image/png" href="public/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/styles/main.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <p class="franja-aviso">Envío gratis en Colombia por compras desde $200.000</p>
+
+  <header class="encabezado">
+    <div class="contenedor encabezado__barra">
+      <a class="marca" href="index.html" aria-label="Eternal Armor, ir al inicio">
+        <img class="marca__logo" src="public/img/logo-ea.png" alt="" width="284" height="300">
+        <span class="marca__nombre">Eternal Armor</span>
+      </a>
+      <nav aria-label="Principal">
+        <ul class="nav__lista">
+          <li><a class="nav__enlace" href="index.html">Inicio</a></li>
+          <li><a class="nav__enlace" href="camisetas.html">Camisetas</a></li>
+          <li>
+            <a class="nav__enlace" href="carrito.html" aria-current="page">
+              Carrito <span class="carrito-contador">0</span><span class="visually-hidden"> artículos</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Etapa 1: estructura del carrito vacío. En la etapa 2 se llenará con JavaScript y localStorage. -->
+  <main id="contenido" class="contenedor">
+    <header class="catalogo__cabecera">
+      <h1 class="catalogo__titulo">Tu carrito</h1>
+    </header>
+
+    <div class="carrito">
+      <section aria-labelledby="articulos-titulo">
+        <h2 class="visually-hidden" id="articulos-titulo">Artículos</h2>
+        <div class="estado">
+          <h2>Tu carrito está vacío</h2>
+          <p>Explora el catálogo y elige tu próxima armadura.</p>
+          <a class="boton" href="camisetas.html">Ver camisetas</a>
+        </div>
+      </section>
+
+      <aside class="resumen" aria-labelledby="resumen-titulo">
+        <h2 id="resumen-titulo" class="seccion__titulo" style="font-size:1.1rem">Resumen</h2>
+        <dl>
+          <dt>Subtotal</dt><dd><data value="0">$0</data></dd>
+          <dt>Envío</dt><dd>Gratis</dd>
+        </dl>
+        <button class="boton" type="button" disabled>Confirmar pedido</button>
+        <p class="disponibilidad">Pedido de demostración: no se realizan cobros reales.</p>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor pie__contenido">
+      <div>
+        <p class="pie__marca">Eternal Armor</p>
+        <p>Camisetas urbanas. Proyecto académico — ESUMER, Desarrollo Web Full Stack.</p>
+      </div>
+      <nav aria-label="Tienda">
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="camisetas.html">Camisetas</a></li>
+          <li><a href="carrito.html">Carrito</a></li>
+        </ul>
+      </nav>
+      <address>
+        Medellín, Colombia<br>
+        <a href="mailto:hola@eternalarmor.example">hola@eternalarmor.example</a>
+      </address>
+    </div>
+    <div class="contenedor"><small>© 2026 Eternal Armor. Tienda de demostración: no se realizan cobros reales.</small></div>
+  </footer>
+</body>
+</html>
