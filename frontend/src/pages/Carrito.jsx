@@ -43,6 +43,10 @@ export default function Carrito({ articulos, onCambiarCantidad, onEliminar, onVa
         for (const faltante of error.detalles) onCambiarCantidad(faltante.varianteId, faltante.disponible);
         error.message = 'Algunas camisetas ya no tienen las unidades que pediste. Ajustamos tu carrito; revisa y confirma de nuevo.';
       }
+      if (error.codigo === 'VARIANTE_NO_DISPONIBLE' && error.detalles?.varianteId) {
+        onEliminar(String(error.detalles.varianteId));
+        error.message = 'Una camiseta de tu carrito ya no está disponible y la quitamos. Revisa y confirma de nuevo.';
+      }
       throw error;
     }
   }

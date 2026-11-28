@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import Encabezado from './components/Encabezado.jsx';
 import Pie from './components/Pie.jsx';
@@ -7,6 +7,11 @@ import Catalogo from './pages/Catalogo.jsx';
 import Detalle from './pages/Detalle.jsx';
 import Carrito from './pages/Carrito.jsx';
 import NoEncontrada from './pages/NoEncontrada.jsx';
+import Estado from './components/Estado.jsx';
+
+// La administración (y el cliente de Supabase Auth) se descarga solo al entrar a /admin:
+// los compradores no cargan ese código.
+const Admin = lazy(() => import('./pages/Admin.jsx'));
 import { useCarrito } from './hooks/useCarrito.js';
 import { contarArticulos } from './lib/carrito.js';
 
@@ -47,6 +52,14 @@ export default function App() {
               onEliminar={carrito.eliminar}
               onVaciar={carrito.vaciar}
             />
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <Suspense fallback={<main id="contenido" className="contenedor seccion"><Estado tipo="carga" titulo="Cargando administración…" /></main>}>
+              <Admin />
+            </Suspense>
           }
         />
         <Route path="*" element={<NoEncontrada />} />

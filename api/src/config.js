@@ -9,7 +9,10 @@ export function leerConfig(entorno = process.env) {
       .split(',')
       .map((origen) => origen.trim())
       .filter(Boolean),
-    // Etapa 4: token temporal de administración. En la etapa 5 se reemplaza por Supabase Auth.
-    tokenAdmin: entorno.API_ADMIN_TOKEN ?? '',
+    supabase: {
+      url: entorno.SUPABASE_URL ?? '',
+      // SECRETA: sb_secret_... (o service_role en proyectos antiguos). Solo en el servidor.
+      claveSecreta: entorno.SUPABASE_SECRET_KEY ?? '',
+    },
   };
 }

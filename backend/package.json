@@ -9,9 +9,13 @@
     ".": "./src/index.js"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "semilla": "node scripts/generar-semilla-sql.mjs"
   },
   "engines": {
     "node": ">=20.19"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.2"
   }
 }

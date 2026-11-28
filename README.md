@@ -14,65 +14,84 @@ misma aplicación: cada etapa amplía la anterior y deja un avance comprobable e
 | 2 | Interacciones, filtros y carrito con JavaScript | ✅ Completada (tag `etapa-2`) |
 | 3 | Migración a React + Vite | ✅ Completada (tag `etapa-3`) |
 | 4 | Catálogo React consumiendo la API REST (Express) con `fetch` | ✅ Completada (tag `etapa-4`) |
-| 5 | Servicios conectados a Supabase: CRUD persistente y pedidos | ⏳ Pendiente |
+| 5 | Servicios conectados a Supabase: CRUD persistente y pedidos | ✅ Completada (tag `etapa-5`) |
 | 6 | Entrega: repositorio en GitHub y frontend publicado | ⏳ Pendiente |
 
 **Publicaciones:** aún no hay repositorio remoto ni URL pública del frontend.
 
+## Alcance
+
+- **Tienda:** inicio, catálogo con búsqueda, filtros por talla y color y orden por precio; detalle con selección de variante; carrito persistente en `localStorage`; pedido de demostración sin cobro con número de pedido.
+- **Administración (`/admin`):** inicio de sesión con Supabase Auth; crear, consultar, editar, activar o desactivar y retirar camisetas; precio y stock por talla y color; últimos pedidos.
+- **Datos:** Supabase PostgreSQL con RLS. Los pedidos se registran de forma atómica: se valida el stock, se calcula el total con los precios vigentes y se descuenta el inventario en una sola transacción.
+
 ## Arquitectura
 
 ```
-React (frontend/)  ──fetch JSON──▶  API REST Express (api/)  ──▶  Servicios (backend/)  ──▶  Repositorio
-                                     rutas · validación ·          reglas de negocio          memoria (etapa 4)
-                                     controladores · errores                                  Supabase (etapa 5)
+React (frontend/) ──fetch JSON──▶ API REST Express (api/) ──▶ Servicios (backend/) ──▶ Repositorio Supabase ──▶ PostgreSQL
+      │                                 │                                                  (clave secreta,
+      └── Supabase Auth (inicio de      └── verifica el token y el rol admin                 solo en el servidor)
+          sesión, clave publicable)         con Supabase Auth
 ```
 
 | Carpeta | Responsabilidad | Tecnología |
 |---|---|---|
-| `frontend/` | Interfaz, estado del carrito, consumo de la API | React 19 + Vite + React Router |
-| `api/` | HTTP: rutas REST, CORS, validación de la solicitud, autenticación, manejo de errores | Node.js + Express 5 |
-| `backend/` | Reglas de negocio, validaciones del servidor, repositorios y datos de demostración | JavaScript (módulo local `@eternal-armor/backend`) |
+| `frontend/` | Interfaz, estado del carrito, consumo de la API, inicio de sesión del administrador | React 19 + Vite + React Router + supabase-js (solo Auth) |
+| `api/` | HTTP: rutas REST, CORS, validación de la solicitud, autenticación de administradores, manejo de errores | Node.js + Express 5 |
+| `backend/` | Reglas de negocio, validaciones del servidor, repositorios (Supabase y memoria), migraciones SQL y datos de demostración | JavaScript + supabase-js |
 
 La API importa el backend como dependencia local (`"@eternal-armor/backend": "file:../backend"`) y ambos
-corren en el mismo proceso. Los servicios reciben el repositorio por parámetro: hoy se usa uno **en memoria**
-(los cambios se pierden al reiniciar) y en la etapa 5 se cambia por uno de **Supabase** sin tocar la API.
+corren en el mismo proceso. Si `SUPABASE_URL` y `SUPABASE_SECRET_KEY` están definidas se usa Supabase; si no,
+un repositorio en memoria (útil para las pruebas automáticas) y la administración responde 503.
 
 ## Estructura
 
 ```
 api/
-├── .env.example               Variables de ejemplo (copiar como .env)
-├── src/
-│   ├── server.js              Arranque: lee .env, crea el backend y escucha el puerto
-│   ├── app.js                 crearApp(): CORS, JSON, rutas y manejo de errores
-│   ├── config.js              Lectura de variables de entorno
-│   ├── rutas/index.js         Rutas públicas y de administración
-│   ├── controladores/         HTTP ↔ servicios (productos, pedidos)
-│   └── middlewares/           autenticacion.js · validar.js · errores.js
-└── test/api.test.js           Pruebas HTTP (node:test + fetch)
+├── .env.example
+├── src/  server.js · app.js · config.js · rutas/ · controladores/ · middlewares/ (autenticacion, validar, errores)
+└── test/api.test.js                   Pruebas HTTP (node:test + fetch)
 
 backend/
+├── supabase/
+│   ├── migrations/                    1) esquema · 2) RLS · 3) funciones atómicas
+│   └── seed.sql                       8 camisetas y 60 variantes (generado)
+├── scripts/generar-semilla-sql.mjs
 ├── src/
-│   ├── index.js               crearBackend() y exportaciones públicas
-│   ├── dominio/               Constantes, ErrorAplicacion y validaciones del servidor
-│   ├── servicios/             productos.servicio.js · pedidos.servicio.js
-│   ├── repositorios/memoria/  Repositorio en memoria (etapa 4)
-│   └── datos/productos-demo.js  8 camisetas de demostración
-└── test/servicios.test.js     Pruebas de reglas de negocio
+│   ├── index.js                       crearBackend(): Supabase o memoria
+│   ├── dominio/                       Constantes, ErrorAplicacion, validaciones del servidor
+│   ├── servicios/                     productos.servicio.js · pedidos.servicio.js
+│   ├── repositorios/supabase/         Repositorio sobre PostgreSQL + verificador de administradores
+│   ├── repositorios/memoria/          Repositorio en memoria (pruebas)
+│   └── datos/productos-demo.js        Datos de demostración (fuente de la semilla y las imágenes)
+└── test/servicios.test.js
 
 frontend/
-├── .env.example               VITE_API_URL
-├── public/                    Favicon, logo e imágenes (36 SVG: 30 de producto + 6 genéricas)
-├── scripts/                   generar-imagenes.mjs · probar-utilidades.mjs
+├── .env.example
+├── public/                            Favicon, logo y 36 imágenes SVG originales
+├── scripts/                           generar-imagenes.mjs · probar-utilidades.mjs
 └── src/
-    ├── App.jsx, main.jsx
-    ├── components/            Encabezado, Pie, TarjetaProducto, Filtros, SelectorOpciones,
-    │                          Estado, ControlCantidad, LineaCarrito, FormularioPedido
-    ├── pages/                 Inicio, Catalogo, Detalle, Carrito, NoEncontrada
-    ├── hooks/                 useCarrito, useProductos, useTitulo
-    ├── lib/                   api.js (fetch), utilidades.js, carrito.js, validacion.js, datos.js
+    ├── App.jsx · main.jsx
+    ├── components/                    Tienda + admin/ (FormularioLogin, FormularioProducto)
+    ├── pages/                         Inicio, Catalogo, Detalle, Carrito, Admin, NoEncontrada
+    ├── hooks/                         useCarrito, useProductos, useSesion, useTitulo
+    ├── lib/                           api.js (fetch), supabase.js (Auth), utilidades, carrito, validacion, datos
     └── styles/main.css
 ```
+
+## Base de datos (Supabase)
+
+| Tabla | Contenido | Claves y restricciones |
+|---|---|---|
+| `products` | Camisetas | `slug` único; precio entero entre 10.000 y 1.000.000; `activo` para retirar sin borrar |
+| `product_variants` | Stock por talla + color | FK a `products`; único `(product_id, color, talla)`; stock entre 0 y 9.999 |
+| `orders` | Pedidos de demostración | `numero` único `EA-AAAAMMDD-NNNNNN`; `total = subtotal + envio`; celular colombiano |
+| `order_items` | Artículos del pedido | FK `on delete restrict` a variante y producto: lo vendido no se puede borrar |
+
+**Funciones (solo `service_role`):** `crear_pedido(cliente, items)` y `guardar_producto(id, datos)`, cada una en una transacción.
+
+**RLS:** `anon` y `authenticated` solo pueden leer camisetas activas y sus variantes. `orders` y `order_items`
+tienen RLS sin políticas: nadie los lee desde el navegador. Además se retiraron los privilegios de escritura a esos roles.
 
 ## Endpoints de la API
 
@@ -83,7 +102,7 @@ Base: `http://localhost:3000/api`. Respuestas correctas: `{ "datos": ... }`. Err
 | GET | `/salud` | Público | Estado del servidor | 200 |
 | GET | `/productos` | Público | Camisetas activas con variantes | 200 |
 | GET | `/productos/:slug` | Público | Una camiseta activa | 200, 404 |
-| POST | `/pedidos` | Público | Crea un pedido de demostración; el servidor calcula el total y descuenta stock | 201, 409, 422 |
+| POST | `/pedidos` | Público | Crea un pedido; el servidor calcula el total y descuenta stock | 201, 409, 422 |
 | GET | `/admin/productos` | Admin | Todas las camisetas, incluidas las retiradas | 200, 401, 403 |
 | GET | `/admin/productos/:id` | Admin | Una camiseta por id | 200, 404 |
 | POST | `/admin/productos` | Admin | Crea una camiseta con sus variantes | 201, 409, 422 |
@@ -91,50 +110,60 @@ Base: `http://localhost:3000/api`. Respuestas correctas: `{ "datos": ... }`. Err
 | PATCH | `/admin/productos/:id` | Admin | Cambia `precio` y/o `activo` | 200, 404, 422 |
 | PATCH | `/admin/productos/:id/variantes/:varianteId` | Admin | Cambia el `stock` de una variante | 200, 404, 422 |
 | DELETE | `/admin/productos/:id` | Admin | Elimina; si tiene pedidos, la **desactiva** | 200, 404 |
-| GET | `/admin/pedidos` | Admin | Lista de pedidos | 200 |
+| GET | `/admin/pedidos` | Admin | Últimos 100 pedidos | 200 |
 
+**Admin** = cabecera `Authorization: Bearer <access_token de Supabase Auth>` de un usuario con `app_metadata.role = "admin"`.
+Sin token o con token vencido: 401. Usuario sin ese rol: 403. Supabase sin configurar: 503.
 Otros códigos: 400 (JSON mal formado), 404 (ruta inexistente), 500 (error interno sin detalles para el cliente).
-
-Ejemplo de pedido:
-
-```bash
-curl -X POST http://localhost:3000/api/pedidos -H "Content-Type: application/json" -d '{"cliente":{"nombre":"Ana Gómez","email":"ana@correo.co","telefono":"3001234567","ciudad":"Medellín","direccion":"Calle 10 # 40-20"},"items":[{"varianteId":"escudo-negro-M","cantidad":1}]}'
-```
 
 ## Variables de entorno
 
-| Archivo | Variable | Uso |
-|---|---|---|
-| `api/.env` | `PORT` | Puerto de la API (3000) |
-| `api/.env` | `CORS_ORIGINS` | Orígenes permitidos separados por comas |
-| `api/.env` | `API_ADMIN_TOKEN` | **Secreto** temporal de administración (etapa 4) |
-| `frontend/.env` | `VITE_API_URL` | URL pública de la API |
+| Archivo | Variable | ¿Secreta? | Uso |
+|---|---|---|---|
+| `api/.env` | `PORT` | No | Puerto de la API (3000) |
+| `api/.env` | `CORS_ORIGINS` | No | Orígenes permitidos separados por comas |
+| `api/.env` | `SUPABASE_URL` | No | URL del proyecto |
+| `api/.env` | `SUPABASE_SECRET_KEY` | **Sí** | Clave secreta `sb_secret_...` (o `service_role` en proyectos antiguos) |
+| `frontend/.env` | `VITE_API_URL` | No | URL pública de la API |
+| `frontend/.env` | `VITE_SUPABASE_URL` | No | URL del proyecto (para iniciar sesión) |
+| `frontend/.env` | `VITE_SUPABASE_PUBLISHABLE_KEY` | No | Clave publicable `sb_publishable_...` |
 
-Los archivos `.env` están en `.gitignore`; en el repositorio solo hay `.env.example` con valores ficticios.
+Los archivos `.env` están en `.gitignore`; el repositorio solo tiene `.env.example` con valores ficticios.
 Todo lo que empieza por `VITE_` queda visible en el navegador, por eso ahí nunca va un secreto.
 
-## Instalación y ejecución local
+## Instalación desde un clon limpio
 
-Prerrequisitos: Node.js 20.19+ (o 22+) y npm.
+Prerrequisitos: Node.js 20.19+ (o 22+), npm y un proyecto de Supabase.
+
+**1. Base de datos.** En Supabase, abre el SQL Editor y ejecuta en orden:
+`backend/supabase/migrations/20261128000100_esquema_tienda.sql`, `..._seguridad_rls.sql`, `..._funciones_atomicas.sql` y
+`backend/supabase/seed.sql`. Si cambias los datos de demostración, regenera la semilla con `npm run semilla` dentro de `backend/`.
+
+**2. Administrador.** En Authentication → Users → Add user, crea un usuario (correo, contraseña y *Auto Confirm User*) y dale el rol:
+
+```sql
+update auth.users set raw_app_meta_data = raw_app_meta_data || '{"role":"admin"}' where email = 'tu-correo@ejemplo.com';
+```
+
+**3. Backend y API** (copia `.env.example` como `.env` y completa la URL y la clave secreta de Project Settings → API Keys):
 
 ```bash
-cd backend && npm test
+cd backend && npm install && npm test
 ```
 
 ```bash
 cd api && npm install && cp .env.example .env && npm run dev
 ```
 
+**4. Frontend** (completa la URL y la clave publicable en `.env`):
+
 ```bash
 cd frontend && npm install && cp .env.example .env && npm run dev
 ```
 
-La API queda en http://localhost:3000/api y la tienda en http://localhost:5173. En `api/.env`, cambia
-`API_ADMIN_TOKEN` por un valor largo y aleatorio, por ejemplo con `node -e "console.log(crypto.randomBytes(24).toString('hex'))"`.
+Tienda en http://localhost:5173, administración en http://localhost:5173/admin y API en http://localhost:3000/api.
 
-Pruebas: `npm test` en `backend/` (7), `api/` (10) y `frontend/` (9).
-
----
+Pruebas automáticas: `npm test` en `backend/` (7), `api/` (11) y `frontend/` (9).
 
 ## Bitácora por etapas
 
@@ -260,3 +289,42 @@ Pruebas: `npm test` en `backend/` (7), `api/` (10) y `frontend/` (9).
 - **Errores uniformes:** `ErrorAplicacion` lleva el estado HTTP y un `codigo` (`STOCK_INSUFICIENTE`, `VALIDACION`...). El frontend decide qué hacer según ese código, no según el texto.
 - **CORS y variables de entorno:** solo los orígenes de `CORS_ORIGINS` pueden llamar la API desde un navegador. `VITE_API_URL` es pública; `API_ADMIN_TOKEN` es secreta y solo vive en `api/.env`.
 - **Token temporal:** se compara con `timingSafeEqual` y responde 401 sin credenciales y 403 si son incorrectas. En la etapa 5 se reemplaza por Supabase Auth con rol de administrador.
+
+### Etapa 5 — Supabase: CRUD persistente, pedidos atómicos y administrador ✅
+
+**Qué cambió**
+- Tres migraciones SQL en `backend/supabase/migrations/`: esquema con claves, relaciones y restricciones; RLS; y las funciones `crear_pedido` y `guardar_producto`. Semilla generada desde los datos de demostración.
+- Repositorio de Supabase con la misma interfaz que el de memoria: los servicios y los controladores no cambiaron.
+- La API verifica el token de Supabase Auth y el rol `admin` (en `app_metadata`, que el usuario no puede modificar) antes de cualquier cambio en el catálogo.
+- Nueva vista `/admin` en React: inicio de sesión, tabla de camisetas, formulario de creación y edición con stock por talla y color, activar/desactivar, retirar y últimos pedidos. Se descarga bajo demanda (`React.lazy`), así la tienda no carga el cliente de Supabase.
+- El carrito descarta las variantes que ya no existen.
+
+**Qué probar**
+1. En `/admin`, inicia sesión y crea una camiseta con dos colores y stock en algunas tallas.
+2. Recarga `/camisetas` (o reinicia la API): la camiseta sigue ahí. Edita el precio y vuelve a comprobarlo.
+3. Agrega variantes al carrito y confirma el pedido. En Supabase revisa `orders`, `order_items` y el stock de `product_variants`.
+4. Intenta comprar una variante con stock 0: 409 y no se guarda nada.
+5. Retira la camiseta: como ya tiene pedidos se desactiva, desaparece del catálogo y el pedido sigue en la base de datos.
+6. `curl` a `/api/admin/productos` sin token o con un token falso: 401. Con la clave publicable directamente contra Supabase: no se pueden leer pedidos, cambiar precios ni ejecutar `crear_pedido`.
+
+**Verificado en esta etapa** (proyecto de Supabase real)
+- Pruebas automáticas: backend 7/7, API 11/11 (incluye 401, 403 por falta de rol y 503 sin configuración) y frontend 9/9. Build correcto.
+- SQL: un pedido con una variante agotada se rechazó completo (0 pedidos, stock sin cambios).
+- Con la clave publicable contra la API REST de Supabase: catálogo legible; `orders` → *permission denied*; `PATCH` de precio → 401 y el precio no cambió; `rpc/crear_pedido` → *permission denied*.
+- Demostración de extremo a extremo en el navegador con el administrador real:
+  1. Se creó **Asfalto Nocturno** (negro M 3, L 2; gris M 1) → producto 9, variantes 61–68 en Supabase.
+  2. Se editó el precio a $78.900. Tras reiniciar la API, el catálogo mostró 9 camisetas con el precio nuevo y la imagen genérica.
+  3. Carrito: 2 × negra M y 1 × gris M → pedido **EA-20261128-000001** por $236.700 con envío gratis.
+  4. En Supabase: el pedido y sus 2 artículos quedaron guardados con precio unitario $78.900; el stock bajó de 3 a 1 (negra M) y de 1 a 0 (gris M).
+  5. La gris M agotada: tallas deshabilitadas en el detalle y `POST /api/pedidos` → 409 `STOCK_INSUFICIENTE`.
+  6. Retirar desde `/admin` → desactivada; `GET /api/productos/asfalto-nocturno` → 404; la lectura directa con la clave publicable devolvió `[]`; el pedido se conservó. Luego se reactivó para la sustentación.
+  7. Catálogo y administración en 375 px sin desbordamiento horizontal.
+- No verificado con un usuario real sin rol de administrador (no se crearon cuentas adicionales); ese caso (403) está cubierto por la prueba automática con un verificador simulado.
+
+**Decisiones técnicas para explicar**
+- **Atomicidad en la base de datos:** `crear_pedido` bloquea las filas de stock (`FOR UPDATE`) en orden de id, valida todo, calcula el total y después inserta y descuenta. Si algo falla, la transacción se deshace completa; dos compras simultáneas de la última unidad no pueden venderla dos veces.
+- **Defensa en profundidad:** la API valida, la base de datos tiene `CHECK` y claves foráneas, RLS limita al navegador y las funciones solo las ejecuta `service_role`.
+- **Clave secreta vs. clave publicable:** la secreta omite RLS, por eso solo vive en `api/.env`. La publicable va en el navegador solo para iniciar sesión, y aunque alguien la use directamente, RLS le impide ver pedidos o modificar productos.
+- **Rol en `app_metadata`:** el usuario puede editar su `user_metadata` pero no su `app_metadata`; por eso el rol de administrador se guarda ahí y el servidor lo revisa en cada solicitud.
+- **Retirar sin perder historial:** `order_items` referencia a la variante con `on delete restrict`, y el servicio desactiva en lugar de borrar cuando hay ventas.
+- **Inyección de dependencias:** el mismo `crearApp` funciona con Supabase en producción y con memoria y un verificador falso en las pruebas.

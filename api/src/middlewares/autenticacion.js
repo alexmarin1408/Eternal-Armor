@@ -1,23 +1,23 @@
-import { timingSafeEqual } from 'node:crypto';
-import { errores } from '@eternal-armor/backend';
-
-/** Compara en tiempo constante para no filtrar información por la duración de la respuesta */
-function sonIguales(a, b) {
-  const bufferA = Buffer.from(a);
-  const bufferB = Buffer.from(b);
-  return bufferA.length === bufferB.length && timingSafeEqual(bufferA, bufferB);
-}
+import { ErrorAplicacion, errores } from '@eternal-armor/backend';
 
 /**
- * Etapa 4: protege las rutas de administración con un token del servidor
- * (cabecera Authorization: Bearer <API_ADMIN_TOKEN>).
- * Etapa 5: se reemplaza por la verificación de la sesión de Supabase Auth y el rol de administrador.
+ * Protege las rutas de administración.
+ * 1. Lee el token de sesión de Supabase Auth (cabecera Authorization: Bearer <access_token>).
+ * 2. verificarAdmin(token) lo valida con Supabase y exige app_metadata.role === 'admin'.
+ * Sin token → 401. Token válido pero sin rol → 403. El verificador se inyecta para poder probarlo.
  */
-export function requerirAdmin({ tokenAdmin }) {
-  return (req, _res, next) => {
+export function requerirAdmin(verificarAdmin) {
+  return async (req, _res, next) => {
+    if (!verificarAdmin) {
+      return next(new ErrorAplicacion(503, 'ADMIN_NO_CONFIGURADO', 'La administración requiere configurar Supabase en el servidor.'));
+    }
     const [tipo, token] = (req.get('authorization') ?? '').split(' ');
     if (tipo !== 'Bearer' || !token) return next(errores.noAutenticado());
-    if (!tokenAdmin || !sonIguales(token, tokenAdmin)) return next(errores.prohibido());
-    next();
+    try {
+      req.admin = await verificarAdmin(token);
+      next();
+    } catch (error) {
+      next(error);
+    }
   };
 }

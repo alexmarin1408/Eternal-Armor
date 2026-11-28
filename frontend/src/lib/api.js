@@ -20,7 +20,7 @@ export class ErrorApi extends Error {
  * Hace la petición, convierte la respuesta JSON y unifica los errores.
  * Todas las respuestas correctas tienen la forma { datos }; los errores, { error: { codigo, mensaje } }.
  */
-async function solicitar(ruta, { metodo = 'GET', cuerpo } = {}) {
+async function solicitar(ruta, { metodo = 'GET', cuerpo, token } = {}) {
   const controlador = new AbortController();
   const temporizador = setTimeout(() => controlador.abort(), TIEMPO_MAXIMO_MS);
 
@@ -28,7 +28,11 @@ async function solicitar(ruta, { metodo = 'GET', cuerpo } = {}) {
   try {
     respuesta = await fetch(`${API_URL}${ruta}`, {
       method: metodo,
-      headers: cuerpo ? { 'Content-Type': 'application/json' } : undefined,
+      headers: {
+        ...(cuerpo && { 'Content-Type': 'application/json' }),
+        // Token de sesión de Supabase Auth: la API lo verifica antes de cualquier cambio
+        ...(token && { Authorization: `Bearer ${token}` }),
+      },
       body: cuerpo ? JSON.stringify(cuerpo) : undefined,
       signal: controlador.signal,
     });
@@ -82,3 +86,16 @@ export function crearPedido(cliente, articulos) {
     },
   });
 }
+
+/* ---------- Administración (requieren el access_token de la sesión del administrador) ---------- */
+
+export const admin = {
+  listarProductos: (token) => solicitar('/admin/productos', { token }),
+  crearProducto: (token, datos) => solicitar('/admin/productos', { metodo: 'POST', cuerpo: datos, token }),
+  reemplazarProducto: (token, id, datos) => solicitar(`/admin/productos/${id}`, { metodo: 'PUT', cuerpo: datos, token }),
+  cambiarEstado: (token, id, activo) => solicitar(`/admin/productos/${id}`, { metodo: 'PATCH', cuerpo: { activo }, token }),
+  cambiarStock: (token, id, varianteId, stock) =>
+    solicitar(`/admin/productos/${id}/variantes/${varianteId}`, { metodo: 'PATCH', cuerpo: { stock }, token }),
+  retirarProducto: (token, id) => solicitar(`/admin/productos/${id}`, { metodo: 'DELETE', token }),
+  listarPedidos: (token) => solicitar('/admin/pedidos', { token }),
+};

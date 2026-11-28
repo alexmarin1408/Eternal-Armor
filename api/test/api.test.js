@@ -6,13 +6,21 @@ import { crearBackend } from '@eternal-armor/backend';
 import { crearApp } from '../src/app.js';
 
 const TOKEN = 'token-de-prueba';
+
+// Verificador falso con el mismo contrato que el de Supabase Auth
+import { errores } from '@eternal-armor/backend';
+async function verificarAdminFalso(token) {
+  if (token === TOKEN) return { id: 'admin-1', email: 'admin@prueba.co' };
+  if (token === 'token-cliente') throw errores.prohibido('Tu cuenta no tiene rol de administrador.');
+  throw errores.noAutenticado('La sesión no es válida o expiró.');
+}
 const ORIGEN = 'http://localhost:5173';
 let servidor;
 let base;
 
 before(async () => {
   const { servicios } = crearBackend();
-  const app = crearApp({ servicios, config: { origenesPermitidos: [ORIGEN], tokenAdmin: TOKEN } });
+  const app = crearApp({ servicios, config: { origenesPermitidos: [ORIGEN] }, verificarAdmin: verificarAdminFalso });
   await new Promise((listo) => {
     servidor = app.listen(0, listo);
   });
@@ -104,11 +112,13 @@ test('JSON mal formado → 400 y ruta inexistente → 404', async () => {
   assert.equal((await pedir('/no-existe')).status, 404);
 });
 
-test('administración sin token → 401, con token incorrecto → 403', async () => {
+test('administración: sin sesión → 401, sesión inválida → 401, usuario sin rol admin → 403', async () => {
   const sinToken = await pedir('/admin/productos', { metodo: 'POST', cuerpo: camiseta });
   assert.equal(sinToken.status, 401);
-  const incorrecto = await pedir('/admin/productos', { metodo: 'POST', cuerpo: camiseta, token: 'otro' });
-  assert.equal(incorrecto.status, 403);
+  const invalido = await pedir('/admin/productos', { metodo: 'POST', cuerpo: camiseta, token: 'vencido' });
+  assert.equal(invalido.status, 401);
+  const cliente = await pedir('/admin/productos', { metodo: 'POST', cuerpo: camiseta, token: 'token-cliente' });
+  assert.equal(cliente.status, 403);
   assert.equal((await pedir('/productos')).json.datos.length, 8); // no se creó nada
 });
 
@@ -153,4 +163,17 @@ test('GET /api/admin/pedidos lista pedidos solo con token', async () => {
   assert.equal((await pedir('/admin/pedidos')).status, 401);
   const { json } = await pedir('/admin/pedidos', { token: TOKEN });
   assert.ok(json.datos.length >= 1);
+});
+
+test('sin Supabase configurado la administración responde 503', async () => {
+  const { servicios } = crearBackend();
+  const app = crearApp({ servicios, config: { origenesPermitidos: [] } });
+  const otro = await new Promise((listo) => {
+    const s = app.listen(0, () => listo(s));
+  });
+  const respuesta = await fetch(`http://localhost:${otro.address().port}/api/admin/productos`, {
+    headers: { Authorization: 'Bearer cualquiera' },
+  });
+  assert.equal(respuesta.status, 503);
+  otro.close();
 });

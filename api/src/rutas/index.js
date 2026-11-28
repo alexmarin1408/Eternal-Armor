@@ -18,12 +18,12 @@ export function rutasPublicas(servicios) {
 }
 
 /** Rutas de administración: todas pasan primero por requerirAdmin */
-export function rutasAdmin(servicios, config) {
+export function rutasAdmin(servicios, verificarAdmin) {
   const router = Router();
   const productos = crearControladorProductos(servicios);
   const pedidos = crearControladorPedidos(servicios);
 
-  router.use(requerirAdmin(config));
+  router.use(requerirAdmin(verificarAdmin));
 
   router.get('/productos', productos.listarTodos);
   router.post('/productos', exigirCuerpoJson, productos.crear);

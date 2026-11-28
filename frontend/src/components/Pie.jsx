@@ -13,6 +13,7 @@ export default function Pie() {
             <li><Link to="/">Inicio</Link></li>
             <li><Link to="/camisetas">Camisetas</Link></li>
             <li><Link to="/carrito">Carrito</Link></li>
+            <li><Link to="/admin">Administración</Link></li>
           </ul>
         </nav>
         <address>

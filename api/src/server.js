@@ -11,11 +11,16 @@ try {
 }
 
 const config = leerConfig();
-const { servicios } = crearBackend();
-const app = crearApp({ servicios, config });
+const { servicios, verificarAdmin, origen } = crearBackend({ supabase: config.supabase });
+const app = crearApp({ servicios, config, verificarAdmin });
 
 app.listen(config.puerto, () => {
   console.log(`API de Eternal Armor en http://localhost:${config.puerto}/api`);
   console.log(`Orígenes permitidos (CORS): ${config.origenesPermitidos.join(', ')}`);
-  if (!config.tokenAdmin) console.warn('API_ADMIN_TOKEN no está definido: la administración responderá 403.');
+  if (origen === 'supabase') {
+    console.log('Datos: Supabase PostgreSQL (persistentes).');
+  } else {
+    console.warn('Datos: EN MEMORIA. Define SUPABASE_URL y SUPABASE_SECRET_KEY en api/.env para usar Supabase.');
+    console.warn('La administración responderá 503 hasta configurar Supabase.');
+  }
 });

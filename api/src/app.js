@@ -4,10 +4,10 @@ import { rutasPublicas, rutasAdmin } from './rutas/index.js';
 import { rutaNoEncontrada, manejarErrores } from './middlewares/errores.js';
 
 /**
- * Construye la aplicación Express. Recibe los servicios del backend (inyección de dependencias),
- * así las pruebas pueden crear una app con datos limpios sin levantar el servidor real.
+ * Construye la aplicación Express. Recibe los servicios del backend y el verificador de administradores
+ * (inyección de dependencias): las pruebas pueden usar datos en memoria y un verificador falso.
  */
-export function crearApp({ servicios, config }) {
+export function crearApp({ servicios, config, verificarAdmin = null }) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -23,7 +23,7 @@ export function crearApp({ servicios, config }) {
 
   app.get('/api/salud', (_req, res) => res.json({ estado: 'ok', hora: new Date().toISOString() }));
   app.use('/api', rutasPublicas(servicios));
-  app.use('/api/admin', rutasAdmin(servicios, config));
+  app.use('/api/admin', rutasAdmin(servicios, verificarAdmin));
 
   app.use(rutaNoEncontrada);
   app.use(manejarErrores);

@@ -459,3 +459,39 @@ main > .migas { padding-top: 24px; }
 /* Etapa 4: mensajes del servidor y detalle de la confirmación */
 .error--bloque { padding: 10px 12px; border: 1px solid var(--alerta); background: #fdf3f2; font-size: .85rem; }
 .confirmacion__items { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: .9rem; }
+
+/* =========================================================
+   Etapa 5: administración
+   ========================================================= */
+.panel { border: 1px solid var(--gris-300); padding: 20px; display: grid; gap: 16px; }
+.login { max-width: 420px; }
+.admin__cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; }
+.admin__sesion { margin: 0; font-size: .85rem; color: var(--gris-700); }
+.boton--secundario { background: var(--blanco); color: var(--negro); }
+.boton--secundario:hover { background: var(--gris-100); }
+.acciones { display: flex; flex-wrap: wrap; gap: 12px; }
+.casilla { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: .9rem; }
+.casilla input { width: 20px; height: 20px; }
+.campo textarea {
+  width: 100%; padding: 10px 12px;
+  border: 1px solid var(--gris-300); border-radius: var(--radio);
+  font: inherit; resize: vertical;
+}
+.formulario-producto__grilla { display: grid; gap: 0 16px; }
+
+.tabla-contenedor { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.tabla { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.tabla th, .tabla td { padding: 10px 8px; border-bottom: 1px solid var(--gris-300); text-align: left; vertical-align: middle; }
+.tabla thead th { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gris-700); }
+.tabla tbody th { font-weight: 600; }
+.tabla__sub { display: block; font-weight: 400; font-size: .75rem; color: var(--gris-500); }
+.tabla__fila--inactiva { color: var(--gris-500); }
+.tabla__acciones { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.tabla--stock { max-width: 420px; margin-top: 12px; }
+.tabla--stock input { width: 64px; min-height: 40px; padding: 0 8px; border: 1px solid var(--gris-300); font: inherit; }
+.insignia { display: inline-block; padding: 2px 8px; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; background: var(--negro); color: var(--blanco); }
+.insignia--apagada { background: var(--gris-100); color: var(--gris-700); }
+
+@media (min-width: 768px) {
+  .formulario-producto__grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
