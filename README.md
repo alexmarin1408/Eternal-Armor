@@ -191,11 +191,11 @@ La tienda está publicada en **Vercel** como dos proyectos del mismo repositorio
 - Variables (todas públicas): `VITE_API_URL=https://eternal-armor-api.vercel.app/api`, `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
 - `vercel.json` redirige todas las rutas a `index.html` para que `/camisetas/escudo` o `/admin` funcionen al recargar.
 
-**3. Publicar una nueva versión** (desde la raíz del repositorio, con el CLI de Vercel):
+**3. Publicar una nueva versión:** los dos proyectos están conectados al repositorio de GitHub (rama `main`). Cada `git push` a `main` publica la API y la tienda automáticamente; las otras ramas generan una vista previa (*preview*).
+También se puede publicar a mano desde la raíz con el CLI (`.vercelignore` impide que se suban `.env`, `node_modules` o `dist`):
 ```bash
 VERCEL_ORG_ID=<id-del-equipo> VERCEL_PROJECT_ID=<id-del-proyecto> vercel deploy --prod
 ```
-`.vercelignore` impide que se suban `.env`, `node_modules` o `dist`.
 
 **4. Supabase Auth:** en *Authentication → URL Configuration → Redirect URLs* están `https://eternal-armor.vercel.app/admin` y `http://localhost:5173/admin` (enlace de "recuperar contraseña").
 
