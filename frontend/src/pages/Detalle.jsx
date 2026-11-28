@@ -11,7 +11,7 @@ import { cantidadEnCarrito } from '../lib/carrito.js';
 /** Props: articulos (carrito actual) y onAgregar (sube el cambio a App) */
 export default function Detalle({ articulos, onAgregar }) {
   const { slug } = useParams();
-  const [parametros] = useSearchParams();
+  const [parametros, setParametros] = useSearchParams();
 
   const [producto, setProducto] = useState(null);
   const [cargando, setCargando] = useState(true);
@@ -76,6 +76,9 @@ export default function Detalle({ articulos, onAgregar }) {
 
   function cambiarColor(nuevo) {
     setColor(nuevo);
+    // El color queda en la URL para que el enlace compartido abra el mismo color.
+    // replace: no se llena el historial con un paso por cada color probado.
+    setParametros({ color: nuevo }, { replace: true, preventScrollReset: true });
     setMensaje('');
     if (talla && stockDe(nuevo, talla) === 0) setTalla(null);
   }
