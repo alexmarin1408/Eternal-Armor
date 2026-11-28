@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import FormularioLogin from '../components/admin/FormularioLogin.jsx';
+import FormularioNuevaClave from '../components/admin/FormularioNuevaClave.jsx';
 import FormularioProducto from '../components/admin/FormularioProducto.jsx';
 import Estado from '../components/Estado.jsx';
 import { useSesion } from '../hooks/useSesion.js';
@@ -16,8 +17,9 @@ import { formatearCOP, stockTotal } from '../lib/utilidades.js';
  */
 export default function Admin() {
   useTitulo('Administración');
-  const { sesion, cargando: cargandoSesion } = useSesion();
-  const token = sesion?.access_token;
+  const { sesion, cargando: cargandoSesion, recuperando, terminarRecuperacion } = useSesion();
+  // Mientras se elige la contraseña nueva no se carga la administración
+  const token = recuperando ? undefined : sesion?.access_token;
 
   const [productos, setProductos] = useState([]);
   const [pedidos, setPedidos] = useState([]);
@@ -79,6 +81,15 @@ export default function Admin() {
     contenido = <Estado tipo="carga" titulo="Comprobando sesión…" />;
   } else if (!sesion) {
     contenido = <FormularioLogin />;
+  } else if (recuperando) {
+    contenido = (
+      <FormularioNuevaClave
+        onListo={() => {
+          terminarRecuperacion();
+          setMensaje('Tu contraseña se actualizó.');
+        }}
+      />
+    );
   } else if (error?.status === 403 || error?.status === 401) {
     contenido = (
       <Estado tipo="error" titulo="Acceso denegado">

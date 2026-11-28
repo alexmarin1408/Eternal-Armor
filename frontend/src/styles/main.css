@@ -273,7 +273,7 @@ h1, h2, h3 { font-family: var(--fuente-titulo); line-height: 1.05; margin: 0; le
 .migas a { color: var(--texto-2); }
 .migas ol { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
 .migas li + li::before { content: '/'; margin-right: 6px; color: var(--borde-claro); }
-.catalogo__titulo { font-size: clamp(2rem, 6vw, 3rem); font-weight: 800; text-transform: uppercase; }
+.catalogo__titulo { font-size: clamp(1.5rem, 6.5vw, 3rem); overflow-wrap: anywhere; font-weight: 800; text-transform: uppercase; }
 .catalogo { padding-block: 28px 72px; }
 
 /* Barra de filtros horizontal */
@@ -629,3 +629,8 @@ main > .migas { padding-top: 28px; }
   .tarjeta__enlace:hover .tarjeta__media img,
   .tarjeta__enlace:focus-visible .tarjeta__media img { transform: none; }
 }
+
+/* Recuperar contraseña */
+.login__ayuda { margin: 0; font-size: .88rem; color: var(--texto-2); }
+.login__cambio { justify-self: center; }
+.aviso-exito { margin: 0; padding: 10px 12px; font-size: .85rem; color: var(--texto); border: 1px solid rgba(200, 169, 126, 0.4); background: rgba(200, 169, 126, 0.08); }
