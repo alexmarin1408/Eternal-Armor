@@ -15,10 +15,10 @@ misma aplicación: cada etapa amplía la anterior y deja un avance comprobable e
 | 3 | Migración a React + Vite | ✅ Completada (tag `etapa-3`) |
 | 4 | Catálogo React consumiendo la API REST (Express) con `fetch` | ✅ Completada (tag `etapa-4`) |
 | 5 | Servicios conectados a Supabase: CRUD persistente y pedidos | ✅ Completada (tag `etapa-5`) |
-| 6 | Entrega: repositorio en GitHub y frontend publicado | 🟡 En curso: configuración de despliegue lista; falta subir a GitHub y publicar |
+| 6 | Entrega: repositorio en GitHub y frontend publicado | 🟡 En curso: repositorio en GitHub ✅; falta publicar API y frontend |
 
 **Publicaciones**
-- Repositorio en GitHub (privado): _pendiente_
+- Repositorio en GitHub (privado): https://github.com/alexmarin1408/Eternal-Armor
 - Frontend publicado: _pendiente (se publicará más adelante)_
 - API publicada: _pendiente_
 
@@ -135,6 +135,11 @@ Los archivos `.env` están en `.gitignore`; el repositorio solo tiene `.env.exam
 Todo lo que empieza por `VITE_` queda visible en el navegador, por eso ahí nunca va un secreto.
 
 ## Instalación desde un clon limpio
+
+```bash
+git clone https://github.com/alexmarin1408/Eternal-Armor.git && cd Eternal-Armor
+```
+
 
 Prerrequisitos: Node.js 20.19+ (o 22+), npm y un proyecto de Supabase.
 
@@ -365,9 +370,11 @@ Los secretos se escriben **solo** en el panel de cada proveedor. Antes de cada `
 - Clon limpio del repositorio en otra carpeta: no contiene ningún `.env`. El build de Render (`npm ci` en backend y api) funcionó; pruebas: backend 7/7 y API 11/11. La API arrancó sin `.env` en modo memoria y respondió `/api/salud` y `/api/productos`. Frontend: `npm ci`, 9/9 pruebas y build correcto.
 - Historial de Git revisado: la clave secreta de Supabase no aparece en ningún commit.
 
+- Repositorio subido a https://github.com/alexmarin1408/Eternal-Armor (privado): rama `main` y etiquetas `etapa-1` a `etapa-5`. Antes del push se revisó que ningún commit contuviera la clave secreta ni archivos `.env`. Una consulta anónima a la API de GitHub devuelve 404, lo que confirma que el repositorio es privado.
+
 **Pendiente**
-- Subir el repositorio privado a GitHub y agregar aquí su URL.
-- Publicar la API (Render) y el frontend (Vercel) y verificar la versión publicada.
+- Publicar la API (Render) y el frontend (Vercel) siguiendo la sección **Despliegue**, y verificar la versión publicada.
+- Invitar al instructor como colaborador del repositorio privado (Settings → Collaborators).
 
 **Decisiones técnicas para explicar**
 - **Infraestructura como código:** `render.yaml` y `vercel.json` documentan cómo se construye y arranca cada parte, así cualquiera puede repetir el despliegue.
