@@ -385,11 +385,6 @@ Los secretos se escriben **solo** en el panel de cada proveedor. Antes de cada `
 
 - Versión publicada: la API responde `/api/salud` y lista 9 productos desde Supabase; `/api/admin/*` sin token responde 401; un pedido inválido responde 422 con CORS desde el frontend publicado. En la tienda: catálogo, detalle, carrito y `/admin` (con "¿Olvidaste tu contraseña?") funcionan, y rutas como `/camisetas/escudo` abren al recargar. Los archivos subidos a Vercel no incluyen ningún `.env` y `/.env` responde 404.
 
-**Pendiente**
-- Invitar al instructor como colaborador del repositorio privado (Settings → Collaborators).
 
-**Decisiones técnicas para explicar**
-- **Infraestructura como código:** `render.yaml` y `vercel.json` documentan cómo se construye y arranca cada parte, así cualquiera puede repetir el despliegue.
-- **Secretos fuera del repositorio:** las claves privadas se escriben solo en el proveedor (`sync: false`). El frontend publicado solo recibe valores públicos (`VITE_*`).
-- **Monorepo con tres carpetas:** el proyecto de la API instala `backend/` y `api/` porque la API usa el backend como dependencia local (`file:../backend`); el del frontend solo necesita `frontend/`.
-- **Mismo código, dos formas de arrancar:** `app.listen` en local/Render y `export default app` en Vercel, sin duplicar la configuración.
+
+
