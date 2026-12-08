@@ -1,7 +1,5 @@
-// Repositorios en memoria (etapa 4).
-// Implementan la MISMA interfaz que tendrán los repositorios de Supabase en la etapa 5,
-// así los servicios y la API no cambian cuando se conecte la base de datos.
-// Los datos se pierden al reiniciar el servidor: por eso la etapa 5 es necesaria.
+// Repositorios en memoria, con las mismas funciones que los de Supabase.
+// Se usan en las pruebas; los datos se pierden al reiniciar.
 import { productosDemo } from '../../datos/productos-demo.js';
 import { calcularEnvio, formatearNumeroPedido } from '../../dominio/catalogo.js';
 import { errores } from '../../dominio/errores.js';

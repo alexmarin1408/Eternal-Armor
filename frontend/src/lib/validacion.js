@@ -1,6 +1,5 @@
 // Validación del formulario de pedido. Devuelve un objeto { campo: 'mensaje de error' }.
-// Se reutilizará en React (etapa 3) y la misma regla se repetirá en el servidor (etapa 4–5),
-// porque la validación del navegador se puede saltar.
+// El servidor repite estas validaciones, porque las del navegador se pueden saltar.
 
 const reglas = {
   nombre: (valor) => {
