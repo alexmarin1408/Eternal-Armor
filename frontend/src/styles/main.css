@@ -688,6 +688,56 @@ main > .migas { padding-top: 28px; }
 .foto__subir:focus-within { outline: 2px solid var(--dorado); outline-offset: 2px; }
 .foto--cargando img { opacity: .4; }
 
+/* ---------- Burbuja de ayuda ---------- */
+.ayuda { position: fixed; right: 20px; bottom: 20px; z-index: 50; display: grid; justify-items: end; gap: 12px; }
+.ayuda__burbuja {
+  width: 56px; height: 56px;
+  display: grid; place-items: center;
+  border: 1px solid var(--dorado); border-radius: 50%;
+  background: var(--dorado); color: var(--fondo);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: transform var(--transicion), background var(--transicion);
+}
+.ayuda__burbuja:hover { background: var(--dorado-hover); transform: translateY(-2px); }
+.ayuda__burbuja--abierta { background: var(--tarjeta); color: var(--texto); border-color: var(--borde-claro); }
+.ayuda__panel {
+  width: min(340px, calc(100vw - 40px));
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  display: grid; gap: 14px; justify-items: stretch;
+  padding: 24px 20px;
+  background: var(--oliva);
+  border: 1px solid rgba(200, 169, 126, 0.25);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  animation: entrar-subir 320ms var(--curva-salida) both;
+}
+.ayuda__icono { justify-self: center; color: var(--dorado); }
+.ayuda__titulo { font-family: var(--fuente); font-size: .82rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; text-align: center; }
+.ayuda__opciones { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ayuda__opcion {
+  width: 100%; min-height: 44px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid rgba(248, 248, 246, 0.45); border-radius: var(--radio);
+  background: transparent; color: var(--texto);
+  font: 600 .72rem var(--fuente); letter-spacing: .12em; text-transform: uppercase; text-decoration: none;
+  cursor: pointer;
+  transition: background var(--transicion), border-color var(--transicion);
+}
+.ayuda__opcion:hover { background: rgba(248, 248, 246, 0.08); border-color: var(--texto); }
+.ayuda__opcion--whatsapp { border-color: var(--dorado); color: var(--dorado); }
+.ayuda__nota { margin: 6px 0 0; font-size: .7rem; color: var(--texto-2); text-align: center; }
+.ayuda__volver { justify-self: start; min-height: 32px; }
+.ayuda__texto, .ayuda__form, .ayuda__preguntas { display: grid; gap: 12px; font-size: .88rem; color: var(--texto-2); }
+.ayuda__texto p, .ayuda__form > p { margin: 0; }
+.ayuda__form .boton, .ayuda__texto .boton { width: 100%; }
+.ayuda__pedido { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 4px 0 0; padding: 12px; background: rgba(0, 0, 0, 0.25); font-size: .82rem; }
+.ayuda__pedido dt { color: var(--texto-3); }
+.ayuda__pedido dd { margin: 0; color: var(--texto); }
+.ayuda__preguntas details { border-bottom: 1px solid rgba(248, 248, 246, 0.15); padding-bottom: 10px; }
+.ayuda__preguntas summary { cursor: pointer; color: var(--texto); font-weight: 600; min-height: 32px; }
+.ayuda__preguntas details p { margin: 8px 0 0; }
+
 /* =========================================================
    Puntos de quiebre (diseño adaptable)
    ========================================================= */

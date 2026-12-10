@@ -89,6 +89,11 @@ export function crearPedido(cliente, articulos) {
   });
 }
 
+/** POST /pedidos/consulta → estado de un pedido (exige número y correo) */
+export function consultarPedido(numero, email) {
+  return solicitar('/pedidos/consulta', { metodo: 'POST', cuerpo: { numero, email } });
+}
+
 /* ---------- Administración (requieren el access_token de la sesión del administrador) ---------- */
 
 export const admin = {

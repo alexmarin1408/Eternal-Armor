@@ -162,6 +162,24 @@ test('CRUD de administración: crear, consultar, editar, stock y retirar', async
   assert.equal((await pedir('/admin/productos/999', { metodo: 'DELETE', token: TOKEN })).status, 404);
 });
 
+test('POST /api/pedidos/consulta: solo con número y correo correctos, sin datos personales', async () => {
+  const creado = await pedir('/pedidos', { metodo: 'POST', cuerpo: { cliente, items: [{ varianteId: 'concreto-gris-L', cantidad: 1 }] } });
+  const { numero } = creado.json.datos;
+
+  const bien = await pedir('/pedidos/consulta', { metodo: 'POST', cuerpo: { numero: numero.toLowerCase(), email: 'ANA@correo.co' } });
+  assert.equal(bien.status, 200);
+  assert.equal(bien.json.datos.numero, numero);
+  assert.equal(bien.json.datos.estado, 'confirmado');
+  assert.equal(bien.json.datos.unidades, 1);
+  assert.equal(JSON.stringify(bien.json.datos).includes('3001234567'), false); // sin teléfono ni documento
+
+  const otroCorreo = await pedir('/pedidos/consulta', { metodo: 'POST', cuerpo: { numero, email: 'otra@correo.co' } });
+  const noExiste = await pedir('/pedidos/consulta', { metodo: 'POST', cuerpo: { numero: 'EA-20990101-999999', email: 'ana@correo.co' } });
+  assert.equal(otroCorreo.status, 404);
+  assert.deepEqual(otroCorreo.json, noExiste.json); // misma respuesta: no revela si el número existe
+  assert.equal((await pedir('/pedidos/consulta', { metodo: 'POST', cuerpo: { numero: '123' } })).status, 422);
+});
+
 test('fotos: PUT sube la imagen (solo admin) y DELETE la quita', async () => {
   const webp = Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(4), Buffer.from('WEBPVP8 '), Buffer.alloc(16)]);
   const subir = (cuerpo, { token = TOKEN, tipo = 'image/webp', ruta = '/admin/productos/2/fotos/blanco/espalda' } = {}) =>

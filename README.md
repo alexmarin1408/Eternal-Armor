@@ -15,6 +15,7 @@ En la tienda:
 - Entrar a una camiseta y elegir color, talla y cantidad según lo que haya en stock.
 - Agregar productos a la bolsa de compras, que se abre como panel lateral.
 - Comprar en tres pasos: identificación, envío y pago. No hay pasarela de pagos, así que no se cobra nada ni se piden datos de tarjeta.
+- Usar la burbuja de ayuda (abajo a la derecha): consultar el estado de un pedido, leer envíos y devoluciones, preguntas frecuentes e ir a WhatsApp (el número es de ejemplo). Los textos se cambian en `frontend/src/lib/ayuda.js`.
 
 En `/admin`, con usuario y contraseña:
 
@@ -65,6 +66,7 @@ URL base: `https://eternal-armor-api.vercel.app/api` (en local, `http://localhos
 | GET | `/productos` | Público | Camisetas activas con variantes | 200 |
 | GET | `/productos/:slug` | Público | Una camiseta activa | 200, 404 |
 | POST | `/pedidos` | Público | Crea un pedido; el servidor calcula el total y descuenta stock | 201, 409, 422 |
+| POST | `/pedidos/consulta` | Público | Estado de un pedido. Pide `{ numero, email }` y solo responde si los dos coinciden; no devuelve datos personales | 200, 404, 422 |
 | GET | `/admin/productos` | Admin | Todas las camisetas, incluidas las retiradas | 200, 401, 403 |
 | GET | `/admin/productos/:id` | Admin | Una camiseta por id | 200, 404 |
 | POST | `/admin/productos` | Admin | Crea una camiseta con sus variantes | 201, 409, 422 |

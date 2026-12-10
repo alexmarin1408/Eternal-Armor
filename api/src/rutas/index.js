@@ -13,6 +13,8 @@ export function rutasPublicas(servicios) {
   router.get('/productos', productos.listarPublicos);
   router.get('/productos/:slug', validarSlug, productos.obtenerPublico);
   router.post('/pedidos', exigirCuerpoJson, pedidos.crear);
+  // POST (no GET) para que el correo no quede en la URL ni en los registros del servidor
+  router.post('/pedidos/consulta', exigirCuerpoJson, pedidos.consultar);
 
   return router;
 }

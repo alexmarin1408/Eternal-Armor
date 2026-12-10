@@ -160,6 +160,11 @@ export function crearRepositoriosMemoria({ productos = productosDemo() } = {}) {
     async listar() {
       return copiar(estado.pedidos);
     },
+
+    async buscarPorNumero(numero) {
+      const pedido = estado.pedidos.find((p) => p.numero === numero);
+      return pedido ? copiar(pedido) : null;
+    },
   };
 
   return { productos: productosRepo, pedidos: pedidosRepo };

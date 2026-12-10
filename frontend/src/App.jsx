@@ -9,6 +9,7 @@ import Carrito from './pages/Carrito.jsx';
 import Checkout from './pages/Checkout.jsx';
 import PedidoConfirmado from './pages/PedidoConfirmado.jsx';
 import BolsaLateral from './components/BolsaLateral.jsx';
+import BurbujaAyuda from './components/BurbujaAyuda.jsx';
 import NoEncontrada from './pages/NoEncontrada.jsx';
 import Estado from './components/Estado.jsx';
 
@@ -99,6 +100,7 @@ export default function App() {
       </div>
 
       <Pie />
+      <BurbujaAyuda />
     </>
   );
 }

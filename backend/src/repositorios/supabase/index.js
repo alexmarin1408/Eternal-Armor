@@ -62,6 +62,45 @@ export function crearClienteSupabase({ url, claveSecreta }) {
   });
 }
 
+const COLUMNAS_PEDIDO =
+  'id, numero, cliente_nombre, cliente_apellido, cliente_email, cliente_telefono, tipo_documento, documento, departamento, ciudad, barrio, direccion, info_adicional, metodo_pago, subtotal, envio, total, estado, creado_en, order_items (product_id, variant_id, nombre_producto, color, talla, cantidad, precio_unitario)';
+
+/** Fila de orders (con sus artículos) → objeto pedido de la API */
+function aPedido(f) {
+  return {
+    id: f.id,
+    numero: f.numero,
+    cliente: {
+      nombre: f.cliente_nombre,
+      apellido: f.cliente_apellido,
+      email: f.cliente_email,
+      telefono: f.cliente_telefono,
+      tipoDocumento: f.tipo_documento,
+      documento: f.documento,
+      departamento: f.departamento,
+      ciudad: f.ciudad,
+      barrio: f.barrio,
+      direccion: f.direccion,
+      infoAdicional: f.info_adicional,
+    },
+    metodoPago: f.metodo_pago,
+    subtotal: f.subtotal,
+    envio: f.envio,
+    total: f.total,
+    estado: f.estado,
+    creadoEn: f.creado_en,
+    items: f.order_items.map((i) => ({
+      productoId: i.product_id,
+      varianteId: String(i.variant_id),
+      nombre: i.nombre_producto,
+      color: i.color,
+      talla: i.talla,
+      cantidad: i.cantidad,
+      precioUnitario: i.precio_unitario,
+    })),
+      };
+}
+
 export function crearRepositoriosSupabase(cliente) {
   const almacen = cliente.storage.from(BUCKET);
   const urlPublica = (ruta) => almacen.getPublicUrl(ruta).data.publicUrl;
@@ -197,44 +236,14 @@ export function crearRepositoriosSupabase(cliente) {
 
     async listar() {
       const filas = datosOError(
-        await cliente
-          .from('orders')
-          .select('id, numero, cliente_nombre, cliente_apellido, cliente_email, cliente_telefono, tipo_documento, documento, departamento, ciudad, barrio, direccion, info_adicional, metodo_pago, subtotal, envio, total, estado, creado_en, order_items (product_id, variant_id, nombre_producto, color, talla, cantidad, precio_unitario)')
-          .order('id', { ascending: false })
-          .limit(100)
+        await cliente.from('orders').select(COLUMNAS_PEDIDO).order('id', { ascending: false }).limit(100)
       );
-      return filas.map((f) => ({
-        id: f.id,
-        numero: f.numero,
-        cliente: {
-          nombre: f.cliente_nombre,
-          apellido: f.cliente_apellido,
-          email: f.cliente_email,
-          telefono: f.cliente_telefono,
-          tipoDocumento: f.tipo_documento,
-          documento: f.documento,
-          departamento: f.departamento,
-          ciudad: f.ciudad,
-          barrio: f.barrio,
-          direccion: f.direccion,
-          infoAdicional: f.info_adicional,
-        },
-        metodoPago: f.metodo_pago,
-        subtotal: f.subtotal,
-        envio: f.envio,
-        total: f.total,
-        estado: f.estado,
-        creadoEn: f.creado_en,
-        items: f.order_items.map((i) => ({
-          productoId: i.product_id,
-          varianteId: String(i.variant_id),
-          nombre: i.nombre_producto,
-          color: i.color,
-          talla: i.talla,
-          cantidad: i.cantidad,
-          precioUnitario: i.precio_unitario,
-        })),
-      }));
+      return filas.map(aPedido);
+    },
+
+    async buscarPorNumero(numero) {
+      const fila = datosOError(await cliente.from('orders').select(COLUMNAS_PEDIDO).eq('numero', numero).maybeSingle());
+      return fila ? aPedido(fila) : null;
     },
   };
 

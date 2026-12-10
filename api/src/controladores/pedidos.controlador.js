@@ -23,6 +23,11 @@ export function crearControladorPedidos({ pedidos }) {
       });
     },
 
+    // POST /api/pedidos/consulta { numero, email }
+    async consultar(req, res) {
+      res.json({ datos: await pedidos.consultar(req.body) });
+    },
+
     // GET /api/admin/pedidos
     async listar(_req, res) {
       res.json({ datos: await pedidos.listar() });
