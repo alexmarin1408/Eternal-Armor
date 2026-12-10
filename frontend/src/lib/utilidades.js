@@ -18,6 +18,14 @@ export function rutaImagen(slug, color, vista = 'frente') {
 }
 
 /**
+ * Imagen de una camiseta: la foto real subida desde administración si existe;
+ * si no, el dibujo SVG de ese color.
+ */
+export function imagenDe(producto, color, vista = 'frente') {
+  return producto.fotos?.[color]?.[vista] ?? rutaImagen(producto.slug, color, vista);
+}
+
+/**
  * Manejador onError para <img>: si la camiseta no tiene foto propia (por ejemplo, recién creada
  * desde administración), se muestra la imagen genérica de su color. Solo se intenta una vez.
  */

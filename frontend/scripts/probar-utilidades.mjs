@@ -12,6 +12,7 @@ import {
   disponibilidad,
   variantesDe,
   normalizar,
+  imagenDe,
 } from '../src/lib/utilidades.js';
 import { validarPedido } from '../src/lib/validacion.js';
 import {
@@ -63,6 +64,13 @@ prueba('ordenar por precio no modifica el arreglo original', () => {
   assert.equal(desc[0].slug, 'guardia-nocturna');
 });
 
+prueba('la foto real reemplaza al dibujo solo en su color y vista', () => {
+  const camiseta = { slug: 'escudo', fotos: { negro: { frente: 'https://fotos.ejemplo/escudo.webp' } } };
+  assert.equal(imagenDe(camiseta, 'negro'), 'https://fotos.ejemplo/escudo.webp');
+  assert.equal(imagenDe(camiseta, 'negro', 'espalda'), '/img/productos/escudo-negro-espalda.svg');
+  assert.equal(imagenDe({ slug: 'escudo' }, 'blanco'), '/img/productos/escudo-blanco-frente.svg');
+});
+
 prueba('stock y disponibilidad', () => {
   const guardia = productos.find((p) => p.slug === 'guardia-nocturna');
   assert.equal(stockTotal(guardia), 0);
@@ -74,15 +82,25 @@ prueba('stock y disponibilidad', () => {
 
 prueba('validación del pedido', () => {
   const vacio = validarPedido({});
-  assert.deepEqual(Object.keys(vacio).sort(), ['ciudad', 'direccion', 'email', 'nombre', 'telefono']);
-  const correcto = validarPedido({
-    nombre: 'Ana Gómez',
+  assert.deepEqual(Object.keys(vacio).sort(), [
+    'apellido', 'barrio', 'ciudad', 'departamento', 'direccion', 'documento', 'email', 'metodoPago', 'nombre', 'telefono', 'tipoDocumento',
+  ]);
+  const datos = {
     email: 'ana@correo.co',
+    nombre: 'Ana',
+    apellido: 'Gómez',
     telefono: '300 123 4567',
+    tipoDocumento: 'CC',
+    documento: '1.020.304.050',
+    departamento: 'Antioquia',
     ciudad: 'Medellín',
+    barrio: 'Laureles',
     direccion: 'Calle 10 # 40-20',
-  });
-  assert.deepEqual(correcto, {});
+    metodoPago: 'pse',
+  };
+  assert.deepEqual(validarPedido(datos), {});
+  assert.ok(validarPedido({ ...datos, tipoDocumento: 'NIT', documento: '123' }).documento);
+  assert.ok(validarPedido({ ...datos, departamento: 'Medellín' }).departamento);
   assert.ok(validarPedido({ telefono: '6041234567' }).telefono); // fijo, no celular
   assert.ok(validarPedido({ email: 'ana@correo' }).email);
 });

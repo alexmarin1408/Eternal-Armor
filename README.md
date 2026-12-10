@@ -13,12 +13,14 @@ En la tienda:
 
 - Ver el catálogo, buscar por nombre, filtrar por talla y color y ordenar por precio.
 - Entrar a una camiseta y elegir color, talla y cantidad según lo que haya en stock.
-- Guardar productos en el carrito y hacer un pedido.
+- Agregar productos a la bolsa de compras, que se abre como panel lateral.
+- Comprar en tres pasos: identificación, envío y pago. No hay pasarela de pagos, así que no se cobra nada ni se piden datos de tarjeta.
 
 En `/admin`, con usuario y contraseña:
 
 - Crear, editar, desactivar y eliminar camisetas.
 - Cambiar precios y stock.
+- Subir fotos reales de cada color (frente y espalda). Si un color no tiene foto, se ve el dibujo.
 - Ver los últimos pedidos.
 
 ## Tecnologías
@@ -38,7 +40,7 @@ backend/    reglas de los productos y pedidos, y conexión con Supabase
 
 Cuando alguien hace un pedido:
 
-1. React envía los productos y los datos del cliente a la API.
+1. React envía los productos, los datos del cliente y el método de pago a la API.
 2. La API valida los datos y revisa el stock.
 3. El total se calcula en el servidor, con los precios de la base de datos.
 4. Supabase guarda el pedido y descuenta el stock.
@@ -49,8 +51,9 @@ Cuando alguien hace un pedido:
 |---|---|
 | `products` | Las camisetas |
 | `product_variants` | El stock de cada talla y color |
-| `orders` | Los pedidos y los datos del cliente |
+| `orders` | Los pedidos, los datos del cliente, la dirección y el método de pago |
 | `order_items` | Los productos de cada pedido |
+| `product_images` | La foto de cada camiseta por color y vista; el archivo se guarda en Supabase Storage |
 
 ## Endpoints de la API
 
@@ -69,6 +72,8 @@ URL base: `https://eternal-armor-api.vercel.app/api` (en local, `http://localhos
 | PATCH | `/admin/productos/:id` | Admin | Cambia `precio` y/o `activo` | 200, 404, 422 |
 | PATCH | `/admin/productos/:id/variantes/:varianteId` | Admin | Cambia el `stock` de una variante | 200, 404, 422 |
 | DELETE | `/admin/productos/:id` | Admin | Elimina; si tiene pedidos, la **desactiva** | 200, 404 |
+| PUT | `/admin/productos/:id/fotos/:color/:vista` | Admin | Sube o reemplaza una foto. El cuerpo es la imagen (JPG, PNG o WebP, máximo 4 MB) | 200, 404, 413, 422 |
+| DELETE | `/admin/productos/:id/fotos/:color/:vista` | Admin | Quita la foto; vuelve a verse el dibujo | 200, 404 |
 | GET | `/admin/pedidos` | Admin | Últimos 100 pedidos | 200 |
 
 **Admin** = cabecera `Authorization: Bearer <access_token de Supabase Auth>` de un usuario con `app_metadata.role = "admin"`.
@@ -86,7 +91,7 @@ git clone https://github.com/alexmarin1408/Eternal-Armor.git
 cd Eternal-Armor
 ```
 
-2. En el SQL Editor de Supabase, ejecutar en orden los tres archivos de `backend/supabase/migrations/` y después `backend/supabase/seed.sql`.
+2. En el SQL Editor de Supabase, ejecutar en orden los cuatro archivos de `backend/supabase/migrations/` y después `backend/supabase/seed.sql`.
 
 3. Para entrar a `/admin`, crear un usuario en Authentication → Users y darle el rol de administrador:
 

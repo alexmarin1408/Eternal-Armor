@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { TALLAS, COLORES } from '../../lib/datos.js';
+import FotosProducto from './FotosProducto.jsx';
 
 const ESTAMPADOS = ['liso', 'escudo', 'monograma', 'palabra', 'calle', 'franjas', 'luna', 'concreto'];
 
@@ -31,9 +32,9 @@ function estadoInicial(producto) {
 
 /**
  * Crear o editar una camiseta con su precio y el stock de cada talla y color.
- * Props: producto (null para crear), onGuardar(datos) async, onCancelar()
+ * Props: producto (null para crear), token, onGuardar(datos) async, onCancelar(), onFotos(producto)
  */
-export default function FormularioProducto({ producto, onGuardar, onCancelar }) {
+export default function FormularioProducto({ producto, token, onGuardar, onCancelar, onFotos }) {
   const [form, setForm] = useState(() => estadoInicial(producto));
   const [errores, setErrores] = useState({});
   const [enviando, setEnviando] = useState(false);
@@ -187,6 +188,12 @@ export default function FormularioProducto({ producto, onGuardar, onCancelar }) 
         )}
         <p className="error">{errores.variantes}</p>
       </fieldset>
+
+      {producto ? (
+        <FotosProducto producto={producto} token={token} onCambio={onFotos} />
+      ) : (
+        <p className="disponibilidad">Guarda la camiseta y luego ábrela con «Editar» para subir sus fotos.</p>
+      )}
 
       {errorServidor && <p className="error error--bloque" role="alert">{errorServidor}</p>}
       <div className="acciones">

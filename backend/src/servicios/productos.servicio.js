@@ -1,6 +1,6 @@
 // Reglas de negocio del catálogo. No sabe nada de HTTP ni de la base de datos:
 // recibe un repositorio y lanza ErrorAplicacion cuando algo no se puede hacer.
-import { validarProducto, validarStock } from '../dominio/validaciones.js';
+import { validarProducto, validarStock, validarFoto, validarColorVista } from '../dominio/validaciones.js';
 import { errores } from '../dominio/errores.js';
 
 export function crearServicioProductos({ productos }) {
@@ -68,6 +68,21 @@ export function crearServicioProductos({ productos }) {
       const variante = await productos.actualizarStock(id, varianteId, validarStock(stock));
       if (!variante) throw errores.noEncontrado('La variante no existe en esta camiseta.');
       return variante;
+    },
+
+    /** Guarda (o reemplaza) la foto de un color y vista. Devuelve la camiseta con sus fotos. */
+    async subirFoto(id, datos) {
+      const foto = validarFoto(datos);
+      await exigirProducto(id);
+      return productos.guardarFoto(id, foto);
+    },
+
+    async eliminarFoto(id, color, vista) {
+      validarColorVista(color, vista);
+      await exigirProducto(id);
+      const producto = await productos.eliminarFoto(id, color, vista);
+      if (!producto) throw errores.noEncontrado('Ese color no tiene foto en esa vista.');
+      return producto;
     },
 
     /**

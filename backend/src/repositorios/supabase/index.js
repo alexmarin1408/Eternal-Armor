@@ -5,13 +5,21 @@ import { createClient } from '@supabase/supabase-js';
 import { errores } from '../../dominio/errores.js';
 
 const COLUMNAS_PRODUCTO =
-  'id, slug, nombre, descripcion, precio, corte, estampado, nuevo, destacado, activo, product_variants (id, color, talla, stock)';
+  'id, slug, nombre, descripcion, precio, corte, estampado, nuevo, destacado, activo, product_variants (id, color, talla, stock), product_images (color, vista, ruta)';
 
-/** Fila de la base de datos → objeto que expone la API */
-function aProducto(fila) {
-  const { product_variants: variantes = [], ...producto } = fila;
+// Bucket de Supabase Storage con las fotos (público para leer; solo la API escribe)
+const BUCKET = 'productos';
+
+/** Fila de la base de datos → objeto que expone la API. fotos: { negro: { frente: url, espalda: url } } */
+function aProducto(fila, urlPublica) {
+  const { product_variants: variantes = [], product_images: imagenes = [], ...producto } = fila;
+  const fotos = {};
+  for (const imagen of imagenes) {
+    fotos[imagen.color] = { ...fotos[imagen.color], [imagen.vista]: urlPublica(imagen.ruta) };
+  }
   return {
     ...producto,
+    fotos,
     variantes: [...variantes]
       .sort((a, b) => a.id - b.id) // orden de creación: conserva el orden de colores y tallas
       .map((v) => ({ id: String(v.id), color: v.color, talla: v.talla, stock: v.stock })),
@@ -55,23 +63,34 @@ export function crearClienteSupabase({ url, claveSecreta }) {
 }
 
 export function crearRepositoriosSupabase(cliente) {
+  const almacen = cliente.storage.from(BUCKET);
+  const urlPublica = (ruta) => almacen.getPublicUrl(ruta).data.publicUrl;
+  const aProductoConFotos = (fila) => aProducto(fila, urlPublica);
+
+  /** Borra archivos del bucket. Si falla, se registra y se sigue: un archivo huérfano no rompe la tienda. */
+  async function borrarArchivos(rutas) {
+    if (rutas.length === 0) return;
+    const { error } = await almacen.remove(rutas);
+    if (error) console.error('No se pudieron borrar fotos del almacenamiento:', error.message);
+  }
+
   const productos = {
     async listar({ soloActivos = true } = {}) {
       let consulta = cliente.from('products').select(COLUMNAS_PRODUCTO).order('id');
       if (soloActivos) consulta = consulta.eq('activo', true);
-      return datosOError(await consulta).map(aProducto);
+      return datosOError(await consulta).map(aProductoConFotos);
     },
 
     async obtenerPorSlug(slug, { soloActivos = true } = {}) {
       let consulta = cliente.from('products').select(COLUMNAS_PRODUCTO).eq('slug', slug);
       if (soloActivos) consulta = consulta.eq('activo', true);
       const fila = datosOError(await consulta.maybeSingle());
-      return fila ? aProducto(fila) : null;
+      return fila ? aProductoConFotos(fila) : null;
     },
 
     async obtenerPorId(id) {
       const fila = datosOError(await cliente.from('products').select(COLUMNAS_PRODUCTO).eq('id', id).maybeSingle());
-      return fila ? aProducto(fila) : null;
+      return fila ? aProductoConFotos(fila) : null;
     },
 
     async existeSlug(slug, excluirId) {
@@ -112,6 +131,39 @@ export function crearRepositoriosSupabase(cliente) {
       return fila ? { ...fila, id: String(fila.id) } : null;
     },
 
+    /**
+     * Sube la foto a Storage y guarda su ruta. Si ese color y vista ya tenía foto, la reemplaza
+     * y borra el archivo anterior. Cada archivo tiene un nombre nuevo para que el navegador no
+     * muestre la versión vieja guardada en caché.
+     */
+    async guardarFoto(id, { color, vista, tipo, extension, contenido }) {
+      const ruta = `${id}/${color}-${vista}-${Date.now()}.${extension}`;
+      const subida = await almacen.upload(ruta, contenido, { contentType: tipo, cacheControl: '31536000', upsert: false });
+      if (subida.error) throw new Error(`Supabase Storage: ${subida.error.message}`);
+
+      const anterior = datosOError(
+        await cliente.from('product_images').select('ruta').eq('product_id', id).eq('color', color).eq('vista', vista).maybeSingle()
+      );
+      const { error } = await cliente
+        .from('product_images')
+        .upsert({ product_id: id, color, vista, ruta }, { onConflict: 'product_id,color,vista' });
+      if (error) {
+        await borrarArchivos([ruta]);
+        throw traducirError(error);
+      }
+      if (anterior) await borrarArchivos([anterior.ruta]);
+      return this.obtenerPorId(id);
+    },
+
+    async eliminarFoto(id, color, vista) {
+      const filas = datosOError(
+        await cliente.from('product_images').delete().eq('product_id', id).eq('color', color).eq('vista', vista).select('ruta')
+      );
+      if (filas.length === 0) return null;
+      await borrarArchivos(filas.map((f) => f.ruta));
+      return this.obtenerPorId(id);
+    },
+
     async tienePedidos(id) {
       const { count, error } = await cliente
         .from('order_items')
@@ -122,7 +174,10 @@ export function crearRepositoriosSupabase(cliente) {
     },
 
     async eliminar(id) {
+      // Las filas de product_images se borran en cascada; los archivos hay que quitarlos aparte
+      const fotos = datosOError(await cliente.from('product_images').select('ruta').eq('product_id', id));
       const filas = datosOError(await cliente.from('products').delete().eq('id', id).select('id'));
+      if (filas.length > 0) await borrarArchivos(fotos.map((f) => f.ruta));
       return filas.length > 0;
     },
   };
@@ -144,14 +199,27 @@ export function crearRepositoriosSupabase(cliente) {
       const filas = datosOError(
         await cliente
           .from('orders')
-          .select('id, numero, cliente_nombre, cliente_email, cliente_telefono, ciudad, direccion, subtotal, envio, total, estado, creado_en, order_items (product_id, variant_id, nombre_producto, color, talla, cantidad, precio_unitario)')
+          .select('id, numero, cliente_nombre, cliente_apellido, cliente_email, cliente_telefono, tipo_documento, documento, departamento, ciudad, barrio, direccion, info_adicional, metodo_pago, subtotal, envio, total, estado, creado_en, order_items (product_id, variant_id, nombre_producto, color, talla, cantidad, precio_unitario)')
           .order('id', { ascending: false })
           .limit(100)
       );
       return filas.map((f) => ({
         id: f.id,
         numero: f.numero,
-        cliente: { nombre: f.cliente_nombre, email: f.cliente_email, telefono: f.cliente_telefono, ciudad: f.ciudad, direccion: f.direccion },
+        cliente: {
+          nombre: f.cliente_nombre,
+          apellido: f.cliente_apellido,
+          email: f.cliente_email,
+          telefono: f.cliente_telefono,
+          tipoDocumento: f.tipo_documento,
+          documento: f.documento,
+          departamento: f.departamento,
+          ciudad: f.ciudad,
+          barrio: f.barrio,
+          direccion: f.direccion,
+          infoAdicional: f.info_adicional,
+        },
+        metodoPago: f.metodo_pago,
         subtotal: f.subtotal,
         envio: f.envio,
         total: f.total,

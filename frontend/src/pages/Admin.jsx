@@ -8,6 +8,7 @@ import { useSesion } from '../hooks/useSesion.js';
 import { useTitulo } from '../hooks/useTitulo.js';
 import { supabase, supabaseConfigurado } from '../lib/supabase.js';
 import { admin } from '../lib/api.js';
+import { METODOS_PAGO } from '../lib/datos.js';
 import { formatearCOP, stockTotal } from '../lib/utilidades.js';
 
 /**
@@ -105,7 +106,16 @@ export default function Admin() {
       </Estado>
     );
   } else if (editando !== undefined) {
-    contenido = <FormularioProducto key={editando?.id ?? 'nuevo'} producto={editando} onGuardar={guardar} onCancelar={() => setEditando(undefined)} />;
+    contenido = (
+      <FormularioProducto
+        key={editando?.id ?? 'nuevo'}
+        producto={editando}
+        token={token}
+        onGuardar={guardar}
+        onCancelar={() => setEditando(undefined)}
+        onFotos={(actualizado) => setProductos((lista) => lista.map((p) => (p.id === actualizado.id ? actualizado : p)))}
+      />
+    );
   } else {
     contenido = (
       <>
@@ -157,14 +167,22 @@ export default function Admin() {
             <div className="tabla-contenedor">
               <table className="tabla">
                 <thead>
-                  <tr><th scope="col">Número</th><th scope="col">Cliente</th><th scope="col">Artículos</th><th scope="col">Total</th></tr>
+                  <tr><th scope="col">Número</th><th scope="col">Cliente</th><th scope="col">Entrega</th><th scope="col">Artículos</th><th scope="col">Pago</th><th scope="col">Total</th></tr>
                 </thead>
                 <tbody>
                   {pedidos.slice(0, 10).map((pedido) => (
                     <tr key={pedido.id}>
                       <th scope="row">{pedido.numero}</th>
-                      <td>{pedido.cliente.nombre}</td>
+                      <td>
+                        {pedido.cliente.nombre} {pedido.cliente.apellido}
+                        {pedido.cliente.documento && <span className="tabla__sub">{pedido.cliente.tipoDocumento} {pedido.cliente.documento}</span>}
+                      </td>
+                      <td>
+                        {pedido.cliente.ciudad}
+                        {pedido.cliente.departamento && <span className="tabla__sub">{pedido.cliente.departamento}</span>}
+                      </td>
                       <td>{pedido.items.map((i) => `${i.cantidad}× ${i.nombre} ${i.color} ${i.talla}`).join(', ')}</td>
+                      <td>{METODOS_PAGO[pedido.metodoPago]?.nombre ?? '—'}</td>
                       <td>{formatearCOP(pedido.total)}</td>
                     </tr>
                   ))}

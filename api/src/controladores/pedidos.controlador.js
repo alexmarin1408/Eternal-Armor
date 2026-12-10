@@ -10,6 +10,7 @@ export function crearControladorPedidos({ pedidos }) {
           subtotal: pedido.subtotal,
           envio: pedido.envio,
           total: pedido.total,
+          metodoPago: pedido.metodoPago,
           creadoEn: pedido.creadoEn,
           items: pedido.items.map(({ nombre, color, talla, cantidad, precioUnitario }) => ({
             nombre,

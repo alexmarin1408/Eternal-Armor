@@ -43,7 +43,10 @@ async function pedir(ruta, { metodo = 'GET', cuerpo, token, cabeceras = {} } = {
   return { status: respuesta.status, json, cabeceras: respuesta.headers };
 }
 
-const cliente = { nombre: 'Ana Gómez', email: 'ana@correo.co', telefono: '3001234567', ciudad: 'Medellín', direccion: 'Calle 10 # 40-20' };
+const cliente = {
+  nombre: 'Ana', apellido: 'Gómez', email: 'ana@correo.co', telefono: '3001234567', tipoDocumento: 'CC', documento: '1020304050',
+  departamento: 'Antioquia', ciudad: 'Medellín', barrio: 'Laureles', direccion: 'Calle 10 # 40-20', metodoPago: 'contraentrega',
+};
 const camiseta = {
   nombre: 'Asfalto',
   descripcion: 'Camiseta creada desde la prueba de la API.',
@@ -157,6 +160,34 @@ test('CRUD de administración: crear, consultar, editar, stock y retirar', async
   // id inválido → 422; producto inexistente → 404
   assert.equal((await pedir('/admin/productos/abc', { token: TOKEN })).status, 422);
   assert.equal((await pedir('/admin/productos/999', { metodo: 'DELETE', token: TOKEN })).status, 404);
+});
+
+test('fotos: PUT sube la imagen (solo admin) y DELETE la quita', async () => {
+  const webp = Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(4), Buffer.from('WEBPVP8 '), Buffer.alloc(16)]);
+  const subir = (cuerpo, { token = TOKEN, tipo = 'image/webp', ruta = '/admin/productos/2/fotos/blanco/espalda' } = {}) =>
+    fetch(base + ruta, {
+      method: 'PUT',
+      headers: { 'Content-Type': tipo, ...(token && { Authorization: `Bearer ${token}` }) },
+      body: cuerpo,
+    });
+
+  assert.equal((await subir(webp, { token: null })).status, 401);
+  const subida = await subir(webp);
+  assert.equal(subida.status, 200);
+  const { datos } = await subida.json();
+  assert.match(datos.fotos.blanco.espalda, /blanco-espalda\.webp$/);
+
+  // La foto también sale en el catálogo público
+  const publico = await pedir(`/productos/${datos.slug}`);
+  assert.equal(publico.json.datos.fotos.blanco.espalda, datos.fotos.blanco.espalda);
+
+  assert.equal((await subir(Buffer.from('texto'), { tipo: 'text/plain' })).status, 422);
+  assert.equal((await subir(Buffer.from('no es webp'))).status, 422);
+  assert.equal((await subir(webp, { ruta: '/admin/productos/2/fotos/rojo/espalda' })).status, 422);
+  assert.equal((await subir(Buffer.alloc(5 * 1024 * 1024))).status, 413);
+
+  assert.equal((await pedir('/admin/productos/2/fotos/blanco/espalda', { metodo: 'DELETE', token: TOKEN })).status, 200);
+  assert.equal((await pedir('/admin/productos/2/fotos/blanco/espalda', { metodo: 'DELETE', token: TOKEN })).status, 404);
 });
 
 test('GET /api/admin/pedidos lista pedidos solo con token', async () => {

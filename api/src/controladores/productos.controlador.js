@@ -44,6 +44,24 @@ export function crearControladorProductos({ productos }) {
       res.json({ datos: await productos.actualizarStock(req.params.id, req.params.varianteId, req.body.stock) });
     },
 
+    // PUT /api/admin/productos/:id/fotos/:color/:vista (cuerpo: la imagen)
+    async subirFoto(req, res) {
+      const { id, color, vista } = req.params;
+      const producto = await productos.subirFoto(id, {
+        color,
+        vista,
+        tipo: req.get('content-type')?.split(';')[0],
+        contenido: Buffer.isBuffer(req.body) ? req.body : null,
+      });
+      res.json({ datos: producto });
+    },
+
+    // DELETE /api/admin/productos/:id/fotos/:color/:vista
+    async eliminarFoto(req, res) {
+      const { id, color, vista } = req.params;
+      res.json({ datos: await productos.eliminarFoto(id, color, vista) });
+    },
+
     // DELETE /api/admin/productos/:id
     async retirar(req, res) {
       res.json({ datos: await productos.retirar(req.params.id) });

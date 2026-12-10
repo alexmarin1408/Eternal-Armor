@@ -8,7 +8,7 @@ const copiar = (valor) => structuredClone(valor); // nunca se entregan referenci
 
 export function crearRepositoriosMemoria({ productos = productosDemo() } = {}) {
   const estado = {
-    productos: copiar(productos),
+    productos: copiar(productos).map((p) => ({ fotos: {}, ...p })),
     pedidos: [],
     siguienteProductoId: Math.max(0, ...productos.map((p) => p.id)) + 1,
     siguientePedidoId: 1,
@@ -40,7 +40,7 @@ export function crearRepositoriosMemoria({ productos = productosDemo() } = {}) {
     },
 
     async crear(datos) {
-      const producto = conIdsDeVariante({ id: estado.siguienteProductoId++, ...datos });
+      const producto = conIdsDeVariante({ id: estado.siguienteProductoId++, ...datos, fotos: {} });
       estado.productos.push(producto);
       return copiar(producto);
     },
@@ -49,7 +49,7 @@ export function crearRepositoriosMemoria({ productos = productosDemo() } = {}) {
       const indice = estado.productos.findIndex((p) => p.id === Number(id));
       if (indice === -1) return null;
       // Conserva el id de las variantes que ya existían (talla + color)
-      const actualizado = conIdsDeVariante({ id: Number(id), ...datos });
+      const actualizado = conIdsDeVariante({ id: Number(id), ...datos, fotos: estado.productos[indice].fotos });
       estado.productos[indice] = actualizado;
       return copiar(actualizado);
     },
@@ -66,6 +66,21 @@ export function crearRepositoriosMemoria({ productos = productosDemo() } = {}) {
       if (!variante) return null;
       variante.stock = stock;
       return copiar(variante);
+    },
+
+    /** En memoria no hay archivos: se guarda una URL ficticia para las pruebas */
+    async guardarFoto(id, { color, vista, extension }) {
+      const producto = buscarProducto(id);
+      producto.fotos[color] = { ...producto.fotos[color], [vista]: `memoria://${id}/${color}-${vista}.${extension}` };
+      return copiar(producto);
+    },
+
+    async eliminarFoto(id, color, vista) {
+      const producto = buscarProducto(id);
+      if (!producto?.fotos[color]?.[vista]) return null;
+      delete producto.fotos[color][vista];
+      if (Object.keys(producto.fotos[color]).length === 0) delete producto.fotos[color];
+      return copiar(producto);
     },
 
     async tienePedidos(id) {
@@ -122,6 +137,7 @@ export function crearRepositoriosMemoria({ productos = productosDemo() } = {}) {
         id,
         numero: formatearNumeroPedido(id, creadoEn),
         cliente,
+        metodoPago: cliente.metodoPago,
         estado: 'confirmado',
         subtotal,
         envio,

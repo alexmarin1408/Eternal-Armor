@@ -4,11 +4,17 @@ import assert from 'node:assert/strict';
 import { crearBackend } from '../src/index.js';
 
 const cliente = {
-  nombre: 'Ana Gómez',
+  nombre: 'Ana',
+  apellido: 'Gómez',
   email: 'ana@correo.co',
   telefono: '300 123 4567',
+  tipoDocumento: 'CC',
+  documento: '1.020.304.050',
+  departamento: 'Antioquia',
   ciudad: 'Medellín',
+  barrio: 'Laureles',
   direccion: 'Calle 10 # 40-20',
+  metodoPago: 'pse',
 };
 
 const nuevaCamiseta = {
@@ -72,6 +78,42 @@ test('datos de cliente inválidos devuelven 422 con detalle por campo', async ()
     servicios.pedidos.crear({ cliente: { ...cliente, telefono: '6041234567' }, items: [{ varianteId: 'x', cantidad: 1 }] }),
     (error) => error.status === 422 && Boolean(error.detalles.telefono)
   );
+});
+
+test('checkout: documento según su tipo, departamento y método de pago', async () => {
+  const { servicios } = crearBackend();
+  const items = [{ varianteId: 'escudo-negro-M', cantidad: 1 }];
+  const pedido = await servicios.pedidos.crear({ cliente, items });
+  assert.equal(pedido.metodoPago, 'pse');
+  assert.equal(pedido.cliente.documento, '1020304050'); // sin puntos
+
+  await assert.rejects(
+    servicios.pedidos.crear({
+      cliente: { ...cliente, tipoDocumento: 'NIT', documento: '123', departamento: 'Narnia', metodoPago: 'bitcoin' },
+      items,
+    }),
+    (error) => error.status === 422 && ['documento', 'departamento', 'metodoPago'].every((c) => error.detalles[c])
+  );
+});
+
+test('fotos: se guardan por color y vista, y se validan formato y contenido', async () => {
+  const { servicios } = crearBackend();
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+  const conFoto = await servicios.productos.subirFoto(1, { color: 'negro', vista: 'frente', tipo: 'image/png', contenido: png });
+  assert.match(conFoto.fotos.negro.frente, /^memoria:\/\/1\/negro-frente\.png$/);
+
+  await assert.rejects(
+    servicios.productos.subirFoto(1, { color: 'negro', vista: 'frente', tipo: 'image/png', contenido: Buffer.from('no soy imagen') }),
+    (error) => error.status === 422 && Boolean(error.detalles.archivo)
+  );
+  await assert.rejects(
+    servicios.productos.subirFoto(1, { color: 'rojo', vista: 'lado', tipo: 'image/gif', contenido: png }),
+    (error) => error.status === 422 && ['color', 'vista', 'archivo'].every((c) => error.detalles[c])
+  );
+
+  const sinFoto = await servicios.productos.eliminarFoto(1, 'negro', 'frente');
+  assert.equal(sinFoto.fotos.negro, undefined);
+  await assert.rejects(servicios.productos.eliminarFoto(1, 'negro', 'frente'), { status: 404 });
 });
 
 test('crear, editar, cambiar stock y retirar una camiseta', async () => {

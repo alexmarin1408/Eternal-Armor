@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { TALLAS } from '../lib/datos.js';
 import {
   formatearCOP,
-  rutaImagen,
+  imagenDe,
   coloresDe,
   tallasDisponibles,
   disponibilidad,
@@ -32,7 +32,7 @@ export default function TarjetaProducto({ producto, colorPreferido }) {
       <Link className="tarjeta__enlace" to={`/camisetas/${producto.slug}?color=${color}`}>
         <div className="tarjeta__media">
           <img
-            src={rutaImagen(producto.slug, color)}
+            src={imagenDe(producto, color)}
             width="800"
             height="1000"
             loading="lazy"

@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import { crearControladorProductos } from '../controladores/productos.controlador.js';
 import { crearControladorPedidos } from '../controladores/pedidos.controlador.js';
 import { requerirAdmin } from '../middlewares/autenticacion.js';
@@ -32,6 +32,11 @@ export function rutasAdmin(servicios, verificarAdmin) {
   router.patch('/productos/:id', validarIdNumerico, exigirCuerpoJson, productos.actualizarParcial);
   router.patch('/productos/:id/variantes/:varianteId', validarIdNumerico, exigirCuerpoJson, productos.actualizarStock);
   router.delete('/productos/:id', validarIdNumerico, productos.retirar);
+
+  // Fotos: el cuerpo es el archivo de imagen tal cual (no JSON), con su Content-Type
+  const leerImagen = express.raw({ type: ['image/webp', 'image/jpeg', 'image/png'], limit: '4mb' });
+  router.put('/productos/:id/fotos/:color/:vista', validarIdNumerico, leerImagen, productos.subirFoto);
+  router.delete('/productos/:id/fotos/:color/:vista', validarIdNumerico, productos.eliminarFoto);
   router.get('/pedidos', pedidos.listar);
 
   return router;

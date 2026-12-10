@@ -5,7 +5,7 @@ import Estado from '../components/Estado.jsx';
 import { useTitulo } from '../hooks/useTitulo.js';
 import { obtenerProducto } from '../lib/api.js';
 import { TALLAS } from '../lib/datos.js';
-import { formatearCOP, rutaImagen, coloresDe, nombreColor, stockDe as stockVariante, varianteDe, usarImagenGenerica } from '../lib/utilidades.js';
+import { formatearCOP, imagenDe, coloresDe, nombreColor, stockDe as stockVariante, varianteDe, usarImagenGenerica } from '../lib/utilidades.js';
 import { cantidadEnCarrito } from '../lib/carrito.js';
 
 /** Props: articulos (carrito actual) y onAgregar (sube el cambio a App) */
@@ -71,7 +71,7 @@ export default function Detalle({ articulos, onAgregar }) {
 
   let textoStock = 'Elige una talla para ver las unidades disponibles.';
   if (talla && stock === 0) textoStock = 'Esta combinación está agotada.';
-  else if (talla && disponibles <= 0) textoStock = 'Ya tienes en el carrito todas las unidades disponibles.';
+  else if (talla && disponibles <= 0) textoStock = 'Ya tienes en la bolsa todas las unidades disponibles.';
   else if (talla) textoStock = `${stock} ${stock === 1 ? 'unidad disponible' : 'unidades disponibles'} en ${nombreColor(color).toLowerCase()} talla ${talla}.`;
 
   function cambiarColor(nuevo) {
@@ -93,10 +93,10 @@ export default function Detalle({ articulos, onAgregar }) {
       color,
       talla,
       precio: producto.precio,
-      imagen: rutaImagen(producto.slug, color),
+      imagen: imagenDe(producto, color),
       stock,
     });
-    setMensaje(`Agregaste ${producto.nombre} (${nombreColor(color)}, ${talla}) al carrito.`);
+    setMensaje(`Agregaste ${producto.nombre} (${nombreColor(color)}, ${talla}) a la bolsa.`);
   }
 
   return (
@@ -116,7 +116,7 @@ export default function Detalle({ articulos, onAgregar }) {
               {/* key con el color: al cambiar de color la imagen nueva entra con un fundido */}
               <img
                 key={color}
-                src={rutaImagen(producto.slug, color, vista)}
+                src={imagenDe(producto, color, vista)}
                 onError={usarImagenGenerica(color, vista)}
                 width="800"
                 height="1000"
@@ -155,12 +155,12 @@ export default function Detalle({ articulos, onAgregar }) {
             <p className="ficha__stock" aria-live="polite">{textoStock}</p>
 
             <button className="boton" type="submit" disabled={!talla || disponibles <= 0}>
-              Agregar al carrito
+              Agregar a la bolsa
             </button>
             <p className="mensaje" role="status">
               {mensaje && (
                 <>
-                  {mensaje} <Link to="/carrito">Ver carrito</Link>
+                  {mensaje} <Link to="/carrito">Ver bolsa</Link>
                 </>
               )}
             </p>

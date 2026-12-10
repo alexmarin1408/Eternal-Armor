@@ -20,9 +20,9 @@ export class ErrorApi extends Error {
  * Hace la petición, convierte la respuesta JSON y unifica los errores.
  * Todas las respuestas correctas tienen la forma { datos }; los errores, { error: { codigo, mensaje } }.
  */
-async function solicitar(ruta, { metodo = 'GET', cuerpo, token } = {}) {
+async function solicitar(ruta, { metodo = 'GET', cuerpo, archivo, token, tiempoMaximo = TIEMPO_MAXIMO_MS } = {}) {
   const controlador = new AbortController();
-  const temporizador = setTimeout(() => controlador.abort(), TIEMPO_MAXIMO_MS);
+  const temporizador = setTimeout(() => controlador.abort(), tiempoMaximo);
 
   let respuesta;
   try {
@@ -30,10 +30,12 @@ async function solicitar(ruta, { metodo = 'GET', cuerpo, token } = {}) {
       method: metodo,
       headers: {
         ...(cuerpo && { 'Content-Type': 'application/json' }),
+        // Una foto viaja tal cual, con su tipo (image/webp, image/jpeg...)
+        ...(archivo && { 'Content-Type': archivo.type }),
         // Token de sesión de Supabase Auth: la API lo verifica antes de cualquier cambio
         ...(token && { Authorization: `Bearer ${token}` }),
       },
-      body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+      body: archivo ?? (cuerpo ? JSON.stringify(cuerpo) : undefined),
       signal: controlador.signal,
     });
   } catch (error) {
@@ -98,4 +100,8 @@ export const admin = {
     solicitar(`/admin/productos/${id}/variantes/${varianteId}`, { metodo: 'PATCH', cuerpo: { stock }, token }),
   retirarProducto: (token, id) => solicitar(`/admin/productos/${id}`, { metodo: 'DELETE', token }),
   listarPedidos: (token) => solicitar('/admin/pedidos', { token }),
+  subirFoto: (token, id, color, vista, archivo) =>
+    solicitar(`/admin/productos/${id}/fotos/${color}/${vista}`, { metodo: 'PUT', archivo, token, tiempoMaximo: 60000 }),
+  eliminarFoto: (token, id, color, vista) =>
+    solicitar(`/admin/productos/${id}/fotos/${color}/${vista}`, { metodo: 'DELETE', token }),
 };
